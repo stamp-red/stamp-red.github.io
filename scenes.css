@@ -1,0 +1,73 @@
+/* Keep the complete 8:3 exposure, including the farthest orbiting moths. */
+#philosophy {
+  min-height:100svh;
+  padding:0;
+  justify-content:center;
+  gap:0;
+  background:#000
+}
+#philosophy .eclipse {width:min(100%,212svh);flex:none}
+#philosophy .eclipse video {
+  width:100%;
+  margin:0;
+  mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent),
+             linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+  mask-composite:intersect
+}
+
+#project {min-height:100svh}
+
+/* Dissolve the wrists over the outer quarter of each arm. Leave the
+   upper wing tips in the central opening untouched. */
+#project .reach {
+  position:relative;isolation:isolate;
+  width:min(100%,135svh,2160px);
+  margin:-3% auto -1.5%;
+  flex:none;pointer-events:none;
+  transform-origin:center 65%
+}
+#project .reach video {
+  width:100%;margin:0;
+  mask-image:linear-gradient(90deg,transparent,#0001 4%,#0008 12%,#000e 20%,#000 26%,#000 74%,#000e 80%,#0008 88%,#0001 96%,transparent),
+             linear-gradient(transparent,#000 19%,#000 81%,transparent),
+             linear-gradient(90deg,transparent 29%,#000 38%,#000 62%,transparent 71%);
+  mask-composite:intersect,add
+}
+.reach .glory {
+  position:absolute;left:12.5%;top:-50%;
+  width:75%;height:200%;mix-blend-mode:screen;
+  pointer-events:none
+}
+#people .portrait {margin-left:0}
+/* Extra room on the upwind side so nothing stops at the photo edge. */
+#bloom {
+  inset:auto;
+  left:calc(-26000% / 892);top:0;
+  width:calc(80000% / 892);height:94%;pointer-events:none
+}
+@media(max-width:760px),(max-width:1050px) and (orientation:portrait) {
+  #project .reach{width:100%;margin:0 auto 5vw}
+}
+
+/* Fit the film and both routes together on a landscape phone. */
+@media(orientation:landscape) and (max-height:620px) {
+  #project {padding:calc(var(--header) - 6px) 0 3svh}
+  #project .reach {width:min(100%,115svh);margin:-1.5svh auto -2.5svh}
+  #project #mapp {font-size:clamp(43px,14svh,82px)}
+  #project .project-copy p:first-of-type {
+    max-width:none;
+    margin:1.8svh auto 3svh;
+    font-size:clamp(20px,5.6svh,30px)
+  }
+}
+@media(orientation:landscape) and (max-height:360px) {
+  #project .reach {width:98svh}
+}
+
+#mast{transition:opacity .32s ease,background .32s}
+.eclipse-only #mast:not(.requested,:hover,:has(:focus-visible,.unfurl)),
+.eclipse-only :is(#swarm,#reed){opacity:0}
+@media(pointer:coarse){
+  .eclipse-only #mast:not(.requested,:has(:focus-visible,.unfurl)) :is(#menu-trigger,#music){pointer-events:none}
+}
+@media(prefers-reduced-motion:reduce){#mast{transition:none}}

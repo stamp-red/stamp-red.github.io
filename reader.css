@@ -3,7 +3,7 @@ dialog.pdf-reader {
   position:fixed; inset:0; margin:0; padding:0; box-sizing:border-box;
   width:100%; max-width:100%; height:100vh; height:100dvh; max-height:100%;
   color:var(--ink); background:#000; border:0; border-radius:0;
-  overflow:hidden; font:14px/1.4 var(--sans); text-align:left;
+  overflow:hidden; font:14px/1.4 var(--controls); text-align:left;
   letter-spacing:normal; text-transform:none; color-scheme:dark;
 }
 dialog.pdf-reader::backdrop { background:#000 }
@@ -50,7 +50,7 @@ dialog.pdf-reader[open] { display:flex; flex-direction:column }
 .pdf-actions::before { order:1 }
 #pdf-close { order:2; color:var(--ink) }
 .pdf-reader :is(.pdf-key,#pdf-page):focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pdf-total,#pdf-page { font:14px var(--sans); font-variant-numeric:tabular-nums }
+#pdf-total,#pdf-page { font:14px var(--controls); font-variant-numeric:tabular-nums }
 #pdf-page {
   width:34px; height:34px; text-align:center; padding:0; background:transparent;
   color:var(--ink); border:1px solid var(--line); border-radius:5px;
@@ -63,7 +63,7 @@ dialog.pdf-reader[open] { display:flex; flex-direction:column }
   scrollbar-gutter:stable; scrollbar-color:#555 #000;
 }
 #pdf-body:focus-visible { outline:1px solid var(--muted); outline-offset:-1px }
-#pdf-body p { padding:20px; margin:0; font:15px/1.5 var(--sans); color:var(--ink) }
+#pdf-body p { padding:20px; margin:0; font:15px/1.5 var(--controls); color:var(--ink) }
 .pdf-sheet {
   position:relative; background:#000; margin:0 auto; overflow:hidden;
   width:var(--pdf-width); height:var(--pdf-height);

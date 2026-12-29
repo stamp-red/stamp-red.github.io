@@ -15,17 +15,19 @@ const brush=canvas.getContext('2d',{alpha:true})
 if(!brush)return
 function ease(x){x=min(1,max(0,x));return x*x*(3-2*x)}
 function turn(a,b){return atan2(sin(b-a),cos(b-a))}
-const tile=128, strokes=19, banks=7
-let atlas,paint,spots,ready=0
+const tile=104, strokes=21, banks=7
+let atlas,paint,spots,stamp,shot,ready=0
 function sample(){
   atlas=document.createElement('canvas')
   atlas.width=tile*strokes;atlas.height=tile*banks
   paint=atlas.getContext('2d')
+  shot=paint.createImageData(tile,tile)
   const film=window.stampFilm
   // The file is pre-shuffled. Use the same subset in every pose so a scale
   // stays attached to its wing, even when the animal turns on its side.
-  const n=min(28500,film.byteLength/4)
+  const n=min(18400,film.byteLength/4)
   spots=new Float32Array(n*8)
+  stamp=new Float32Array(n*6)
   for(let k=0;k<n;k++){
     const c=film.getUint32(k*4,true), part=c>>>29
     const x=(c&2047)-514,y=((c>>>11)&1023)-317,side=x<0?-1:1
@@ -46,19 +48,32 @@ function sample(){
 // Separate sweep, twist and foreshortening. Project a few poses per frame
 // while waiting for stillness and spend no projection work in the swarm.
 function project(order){
-  const row=(order/strokes)|0,col=order%strokes
+  const col=(order/banks)|0,row=order%banks
   const lift=-.57+1.88*col/(strokes-1), bank=(row-3)*.255
   const ca=cos(bank),sa=sin(bank), sp=sin(-.33),cp=cos(-.33)
-  const shot=paint.createImageData(tile,tile),a=shot.data,s=spots
+  const a=shot.data,s=spots
+  a.fill(0)
   const scale=tile/1450,gain=255*2.15*(590*scale)**2*8/s.length
-  for(let j=0;j<s.length;j+=8){
-    const t=lift*s[j+3]+s[j+4]
-    const X=s[j]+s[j+2]*cos(t), Y=s[j+1]-.12*lift*s[j+6], Z=s[j+5]+s[j+6]*sin(t)
+  // Each sweep is identical for all seven camera banks. Keep the first
+  // projection's wing angles and reuse them for the rest of the column.
+  if(!row){
+    for(let i=0,j=0;j<s.length;j+=8,i+=6){
+      const t=lift*s[j+3]+s[j+4],ct=cos(t),st=sin(t)
+      stamp[i]=s[j]+s[j+2]*ct
+      stamp[i+1]=s[j+1]-.12*lift*s[j+6]
+      stamp[i+2]=s[j+5]+s[j+6]*st
+      stamp[i+3]=gain*s[j+7]
+      stamp[i+4]=ct
+      stamp[i+5]=st
+    }
+  }
+  for(let j=0;j<stamp.length;j+=6){
+    const X=stamp[j],Y=stamp[j+1],Z=stamp[j+2]
     const z=sa*X+ca*Z, focus=1/(1-.00039*(z*cp+Y*sp))
     const x=tile/2+scale*(ca*X-sa*Z)*focus, y=tile/2+scale*(cp*Y-sp*z)*focus
     if(x<0||x>=tile-1||y<0||y>=tile-1)continue
     const ix=x|0,iy=y|0,k=(iy*tile+ix)*4+3,dx=x-ix,dy=y-iy
-    const f=gain*s[j+7]*focus*focus*(.76+.24*cos(t+bank))
+    const f=stamp[j+3]*focus*focus*(.76+.24*(stamp[j+4]*ca-stamp[j+5]*sa))
     a[k]+=(1-dx)*(1-dy)*f;a[k+4]+=dx*(1-dy)*f
     a[k+4*tile]+=(1-dx)*dy*f;a[k+4*tile+4]+=dx*dy*f
   }
@@ -72,7 +87,7 @@ function prepare(){
   if(!atlas){sample();return}
   if(ready<strokes*banks){
     project(ready++)
-    if(ready===strokes*banks)spots=null
+    if(ready===strokes*banks){spots=stamp=shot=null}
   }
 }
 let width,height,ratio,zoom,flock=[],visit=0
@@ -80,7 +95,7 @@ let x=0,y=0,still=-1,began=-1,scatter=-1,raf=0,prev=0
 const delay=5000
 function gather(ts){
   width=innerWidth;height=innerHeight
-  ratio=min(devicePixelRatio,1.8,sqrt(2350000/(width*height)))
+  ratio=min(devicePixelRatio,1.6,sqrt(1650000/(width*height)))
   canvas.width=Math.ceil(width*ratio);canvas.height=Math.ceil(height*ratio)
   zoom=min(1.42,max(.72,min(width/1260,height/800)))
   began=ts;scatter=-1;canvas.hidden=false
@@ -171,7 +186,7 @@ function clear(){
   flock=[];began=scatter=-1;prev=0
 }
 function stop(){
-  cancelAnimationFrame(raf);raf=0;still=-1;tracked=false;clear()
+  clearTimeout(timer);timer=0;cancelAnimationFrame(raf);raf=0;still=-1;tracked=false;clear()
 }
 function disperse(){
   if(began<0||scatter>=0)return
@@ -181,14 +196,25 @@ function disperse(){
     m.escape=atan2(m.lastY,m.lastX)+m.wind
   }
 }
-function wake(){if(!raf)raf=requestAnimationFrame(frame)}
-function blocked(){return reduced.matches||document.hidden||!document.hasFocus()||document.querySelector('dialog[open]')}
+// While the pointer is moving, sleep rather than polling the display.
+let timer=0
+function wake(){
+  if(raf||timer)return
+  if(began<0&&still>=0){
+    const wait=(ready<strokes*banks?290:delay)-(performance.now()-still)
+    if(wait>16){timer=setTimeout(()=>{timer=0;wake()},wait);return}
+  }
+  raf=requestAnimationFrame(frame)
+}
+addEventListener('stamp-swarm-change',stop)
+function blocked(){return document.documentElement.classList.contains('no-swarm')||reduced.matches||document.hidden||document.body.classList.contains('eclipse-only')||!document.hasFocus()||document.querySelector('dialog[open]')}
 let pointerX=0,pointerY=0,tracked=false
 function frame(now){
   raf=0
   if(blocked()){stop();return}
   if(began<0){
     if(still<0||!window.stampFilm&&now-still>delay){stop();return}
+    if(now-still<280){wake();return}
     if(ready<strokes*banks){
       prepare()
       if(now-still>delay-1600)prepare()

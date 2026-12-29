@@ -26,11 +26,12 @@ function make(i){
      '<div class="running stamp-imprint">STAMP</div>'+plate+'<h1>Our <em>research</em></h1><p>Six questions behind MAPP</p>'
   const text=i?'<div class="running">Paper '+p.id+'</div><h1>'+subjects[i-1][0]+'</h1><p>'+subjects[i-1][1]+'</p><p>'+subjects[i-1][2]+'</p><div class="pair">'+
      link(p,null,false,'Read paper '+svg('arrow'),'primary','Read Paper '+p.id)+
-     '<a class="text-link" href="#paper/'+p.id+'">Proofs '+svg('arrow')+'</a></div>':
+     '<a class="text-link" href="#paper/'+p.id+'">Proofs '+svg('arrow')+'</a></div>'+to(0,'Contents','toc-link'):
      '<h2>Contents</h2><ol>'+papers.map((x,j)=>'<li>'+to(j+1,'<span>'+x.id+'</span><b>'+x.topic+'</b><i></i><small>'+(2*j+3)+'</small>')+'</li>').join('')+'</ol>'
   wrap.innerHTML='<div class="leaf verso"><div class="page-art">'+left+'</div><span class="folio"></span></div>'+
      '<div class="leaf recto"><div class="page-text">'+text+'</div><span class="folio">'+(i*2+1)+'</span></div>'
   if(i)wrap.querySelector('.verso .folio').textContent=i*2
+  else wrap.firstElementChild.classList.add('title-leaf')
   return wrap
 }
 // Print the existing STAMP specimen on the front leaf, using the packed
@@ -66,56 +67,85 @@ function finish(){
   const old=pending;pending=null
   old.stop()
 }
-function turn(old,fresh,forward){
-  const left=old.firstElementChild,right=old.lastElementChild
+function turn(old,fresh,from,to,queued=false){
+  const forward=to>from
   if(single.matches){
-    const a=fresh.animate([{opacity:.42,transform:'translateX('+(forward?12:-12)+'px)'},{opacity:1,transform:'none'}],{duration:345,easing:'cubic-bezier(.18,.65,.15,1)'})
+    const side=forward?1:-1
+    const a=fresh.animate([
+      {opacity:.35,transform:'perspective(1200px) translateX('+side*9+'px) rotateY('+side*9+'deg)'},
+      {opacity:1,transform:'perspective(1200px) translateX(0) rotateY(0deg)'}
+    ],{duration:330,easing:'cubic-bezier(.18,.65,.15,1)'})
     pending={stop(){a.cancel()}}
+    a.onfinish=()=>{if(fresh.isConnected)finish()}
     return
   }
-  // The outgoing face and the incoming reverse turn together around the sewn edge.
-  // Behind them the two stationary leaves retain their natural light and shade.
+  // Each printed face belongs to one plane. Keep both stationary pages under
+  // the turning pair, so reversing the same sheet never exposes a stale face.
   const pile=document.createElement('div')
-  pile.className='turning '+(forward?'forward':'backward')
+  pile.className='turning '+(forward?'forward':'backward from-left')
   pile.setAttribute('aria-hidden','true');pile.inert=true
   const sheet=document.createElement('div');sheet.className='sheet'
-  const back=(forward?fresh.firstElementChild:fresh.lastElementChild).cloneNode(true)
-  const recto=forward?right:left,rest=forward?left:right
-  sheet.append(recto,back)
-  pile.append(rest,sheet)
+  const copy=fresh.cloneNode(true)
+  // Cloning a canvas drops its pixels. Transfer the print once, before motion.
+  copy.querySelector('canvas').getContext('2d').drawImage(fresh.querySelector('canvas'),0,0)
+  const [left,right]=old.children,[nextLeft,nextRight]=copy.children
+  sheet.append(forward?right:left,forward?nextLeft:nextRight)
+  pile.append(forward?left:nextLeft,forward?nextRight:right,sheet)
   pages.append(pile)
-  pile.querySelectorAll('a').forEach(a=>a.removeAttribute('href'))
-  pile.querySelectorAll('[data-print]').forEach(imprint)
-  const direction=forward?-1:1
-  const a=sheet.animate([0,22,85,146,180].map((value,j)=>({
-    transform:'rotateY('+(direction*value)+'deg) skewY('+(direction*[0,1,2.6,.8,0][j])+'deg)',
-    offset:[0,.22,.51,.75,1][j]
-  })),{duration:710,easing:'cubic-bezier(.3,.15,.22,1)',fill:'forwards'})
-  const shade=rest.animate([{opacity:1,offset:0},{opacity:1,offset:.985},{opacity:0}],{duration:710,fill:'forwards'})
-  pending={stop(){pile.remove();a.cancel();shade.cancel()}}
-  a.onfinish=()=>{if(pile.isConnected)finish()}
+  // Leave the browser compositor in charge of frame pacing. No per-frame
+  // layout, canvas updates, masks or filter animations are required.
+  const pose={duration:queued?435:595,easing:'cubic-bezier(.36,.04,.31,1)',fill:'both'}
+  const a=sheet.animate([{transform:'rotateY(0deg)'},{transform:'rotateY('+(forward?-180:180)+'deg)'}],pose)
+  const shadow=pile.querySelector(forward?'.recto':'.verso').animate(
+    [{opacity:.5},{opacity:1,offset:.64},{opacity:1}],pose)
+  const shade=pile.querySelector(forward?'.verso':'.recto').animate(
+    [{opacity:1},{opacity:1,offset:.38},{opacity:.5}],pose)
+  const actions=[a,shadow,shade]
+  const state=pending={
+    to,from,
+    aim(i){
+      if(i===this.from){
+        const old=this.from;this.from=this.to;this.to=old
+        pile.classList.toggle('forward',this.to>this.from)
+        pile.classList.toggle('backward',this.to<this.from)
+        for(const action of actions)action.reverse()
+      }else if(i!==this.to){
+        // A second forward request completes the in-flight turn at speed,
+        // then opens the latest destination. Never stack multiple sheets.
+        for(const action of actions)action.updatePlaybackRate(Math.sign(action.playbackRate)*2.6)
+      }
+    },
+    stop(){a.onfinish=null;pile.remove();for(const action of actions)action.cancel()}
+  }
+  a.onfinish=()=>{
+    if(state!==pending||a.playState!=='finished')return
+    finish()
+    if(n!==state.to){
+      const previous=make(state.to)
+      imprint(previous.querySelector('canvas'))
+      turn(previous,pages.firstElementChild,state.to,n,true)
+    }
+  }
 }
 function open(next,prev,animate,navigate,reader,glyph){
-  finish()
   go=navigate;link=reader;svg=glyph
   const old=pages.firstElementChild
   n=next
   const fresh=make(n)
-  pages.replaceChildren(fresh)
+  if(old)old.replaceWith(fresh)
+  else pages.append(fresh)
   const arrow=svg('arrow'),west=svg('arrow','west')
-  nav.innerHTML='<a class="go-mapp" href="#project">'+west+' MAPP</a>'+
-    (n?to(0,'Contents','toc-link'):'')+
-    '<div class="direction">'+(n?to(n-1,west+'<span>Previous</span>','prev-leaf'):'')+
-    (n<papers.length?to(n+1,'<span>'+(n?'Next':'Begin')+'</span>'+arrow,'next-leaf'):'<a class="next-leaf" href="#papers"><span>All papers</span> '+arrow+'</a>')+'</div>'
-  if(n)nav.querySelector('.prev-leaf').setAttribute('aria-label','Previous spread')
-  if(n===papers.length){
-    nav.querySelector('.next-leaf').setAttribute('aria-label','All papers')
-    nav.querySelector('.next-leaf').classList.add('all-volumes')
-  }
-  if(n<papers.length)nav.querySelector('.next-leaf').setAttribute('aria-label',n?'Next spread':'Begin with log retention')
+  const before=n?path(n-1):'#papers',last=n===papers.length
+  nav.innerHTML='<a class="prev-leaf" href="'+before+'" aria-label="'+(n?'Return to previous spread':'Return to papers')+'">'+west+' Return</a>'+
+    '<a class="go-mapp" href="#project">MAPP '+svg('arrow','south')+'</a>'+
+    (last?'<a class="next-leaf all-volumes" href="#papers">All papers '+arrow+'</a>':
+      to(n+1,'Next '+arrow,'next-leaf'))
   $('page-announcement').textContent=n?'Chapter '+papers[n-1].id+'. '+papers[n-1].topic:'Our research. Contents.'
-  print()
-  if(old&&animate&&next!==prev)turn(old,fresh,next>prev)
+  imprint(fresh.querySelector('[data-print]'))
+  if(!old||!animate||next===prev||reduce.matches){finish();return}
+  if(pending?.aim){pending.aim(n);return}
+  finish()
+  turn(old,fresh,prev,next)
 }
 function close(){finish();drag=null;n=-1;pages.replaceChildren();nav.replaceChildren()}
 function step(i){if(i>=0&&i<=papers.length&&n!==i)go(path(i))}
@@ -124,6 +154,8 @@ addEventListener('keydown',e=>{
   const i=({ArrowRight:n+1,ArrowLeft:n-1,Escape:0,Home:0,End:papers.length})[e.key]
   if(i!=null){e.preventDefault();step(i)}
 })
+// Keyboard focus must always land on a visible, current link.
+pages.addEventListener('focusin',finish)
 pages.addEventListener('pointerdown',e=>{
   drag=null
   if(!e.isPrimary||e.button||e.target.closest('a,button'))return

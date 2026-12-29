@@ -10,16 +10,49 @@ window.stampFilm=film
 window.dispatchEvent(new Event('filmready'))
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 const home=document.getElementById('home'), front=document.getElementById('cover')
+// A chapter or paper link needs the film for its printed illustration,
+// but no projection buffers until the cover is actually approached.
+if(home.hidden||front.getBoundingClientRect().bottom<=0){
+  await new Promise(resolve=>{
+    const approach=new IntersectionObserver(entries=>{
+      if(!entries.at(-1).isIntersecting)return
+      approach.disconnect()
+      resolve()
+    },{rootMargin:'160px 0px'})
+    approach.observe(front)
+  })
+}
 const clamp=x=>max(0,min(x,1)), mix=(a,b,t)=>a+(b-a)*t
 function ramp(a,b,x){const s=clamp((x-a)/(b-a));return s*s*(3-2*s)}
 let seed=44271
 function random(){return (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296}
 const normal=()=>random()+random()+random()-1.5
 const count=src.byteLength/4
-const N=count+94000
-const field=()=>new Float32Array(N*4)
-const base=field(),high=field(),low=field(),grain=field()
-function put(a,i,x,y,z,t){a[i]=x;a[i+1]=y;a[i+2]=z;a[i+3]=t}
+let gl=canvas.getContext('webgl',{alpha:false,depth:false,antialias:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'})
+function release(){
+  gl.getExtension('WEBGL_lose_context')?.loseContext()
+  const next=canvas.cloneNode(false)
+  canvas.replaceWith(next)
+  canvas=next
+  gl=null
+}
+if(gl){
+  const ext=gl.getExtension('WEBGL_debug_renderer_info')
+  const slow=ext&&/SwiftShader|llvmpipe|Software Rasterizer|Microsoft Basic Render/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
+  if(slow&&canvas.dataset.test!=='gpu')release()
+}
+const total=count+94000, N=gl?total:115000
+// A single fixed-point record carries the three wing poses and grain.
+// At this precision a 1,000-pixel wing spans 8,192 steps. Only the
+// projections needed by the selected renderer survive initialization.
+let records=new Int16Array(N*16)
+const base=0, high=4, low=8, grain=12
+const encode=x=>max(-32767,min(32767,Math.round(8192*x)))
+function put(offset,i,x,y,z,t){
+  i+=offset
+  records[i]=encode(x);records[i+1]=encode(y)
+  records[i+2]=encode(z);records[i+3]=encode(t)
+}
 // Separate fore- and hindwings. The outer primaries acquire twist after the
 // wrist, the trailing edge rolls below it, and the abdomen follows the beat.
 function pose(buffer,i,x,y,part,lift,light,trail,scatter,jitter){
@@ -41,11 +74,18 @@ function pose(buffer,i,x,y,part,lift,light,trail,scatter,jitter){
   put(buffer,i,(24*d+a*cos(flex))/590+trail*.46+scatter,b/590+trail+jitter,
       depth/590-trail*.42+scatter,light*shade)
 }
+// Keep the menu and section links responsive during the initial scan.
+const breathe=()=>window.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0))
+let stamp=performance.now()
 for(let k=0;k<N;k++){
-  const i=4*k, s=random(), v=random(), w=normal(), q=random()
+  if((k&8191)===0 && performance.now()-stamp>7){
+    await breathe()
+    stamp=performance.now()
+  }
+  const sample=Math.floor(k*total/N),i=16*k, s=random(), v=random(), w=normal(), q=random()
   put(grain,i,s,v,w,q)
-  if(k<count){
-    const code=film.getUint32(i,true), part=code>>>29
+  if(sample<count){
+    const code=film.getUint32(sample*4,true), part=code>>>29
     const l=((code>>>21)&255)/255
     const x=(code&2047)-514+normal(),y=((code>>>11)&1023)-317+normal()
     const trail=part===0||s<.84?0:pow((s-.84)/.16,3)*.65
@@ -69,19 +109,18 @@ for(let k=0;k<N;k++){
     put(low,i,x-.14*sin(a),y-.1*cos(b),z-.08,light)
   }
 }
-let gl=canvas.getContext('webgl',{alpha:false,depth:false,antialias:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'})
-let paint,upload=()=>{},W=0,H=0,ratio=1,limit=N
+let paint,W=0,H=0,ratio=1
 // Store a fixed, evenly distributed selection in projection order. The inner
 // loop now reads contiguous data even on the software path. The additional
 // samples in the full print are exact supersets of the in-flight samples.
 function pack(n,available){
   const neutral=new Float32Array(4*n),lift=new Float32Array(4*n),dip=new Float32Array(4*n)
   for(let j=0;j<n;j++){
-    const i=Math.floor(j*available/n)*4
+    const i=Math.floor(j*available/n)*16
     for(let d=0;d<4;d++){
-      neutral[4*j+d]=base[i+d]
-      lift[4*j+d]=high[i+d]-base[i+d]
-      dip[4*j+d]=low[i+d]-base[i+d]
+      neutral[4*j+d]=records[i+d]/8192
+      lift[4*j+d]=(records[i+4+d]-records[i+d])/8192
+      dip[4*j+d]=(records[i+8+d]-records[i+d])/8192
     }
   }
   return {neutral,lift,dip,n}
@@ -93,18 +132,18 @@ for(let i=0;i<256;i++){
   rampData[4*i]=rampData[4*i+1]=i
   rampData[4*i+2]=.97*i;rampData[4*i+3]=255
 }
-function exposure(ctx,w,h){
+function exposure(ctx,w,h,palette=tones){
   const image=ctx.createImageData(w,h),pixels=new Uint32Array(image.data.buffer)
-  const light=new Uint8ClampedArray(w*h)
+  const light=new Float32Array(w*h)
   return {w,h,light,show(x,y){
-    for(let i=0;i<pixels.length;i++)pixels[i]=tones[light[i]]
+    for(let i=0;i<pixels.length;i++)pixels[i]=palette[min(255,(light[i]+.5)|0)]
     ctx.putImageData(image,x,y)
   }}
 }
 function software(){
   const ctx=canvas.getContext('2d',{alpha:false})
   let crop
-  const {neutral,lift,dip,n}=pack(138000,N)
+  const {neutral,lift,dip,n}=pack(115000,N)
   paint=({rise,fall,scale,originX,originY,bank,pitch,roll,strength,full})=>{
     const R=scale*ratio
     // The title occupies the dark side of the frame. Update only the region
@@ -143,24 +182,20 @@ function graphics(){
   }
   shader(gl.VERTEX_SHADER,`
     precision highp float;
-    attribute vec4 rest,up,down,noise;
-    uniform vec4 viewport, angles, morph, camera;
+    attribute vec4 restQ,upQ,downQ,noiseQ;
+    uniform vec4 viewport, morph, camera;
+    uniform mat3 orientation;
+    uniform float elapsed;
     uniform vec2 light;
     varying lowp float value;
-    vec2 spin(vec2 p, float t){
-      float c=cos(t),s=sin(t);
-      return vec2(c*p.x-s*p.y,s*p.x+c*p.y);
-    }
     void main(){
-      float t=angles.w, g=noise.y;
+      vec4 rest=restQ/8192.,up=upQ/8192.,down=downQ/8192.,noise=noiseQ/8192.;
+      float t=elapsed, g=noise.y;
       vec4 point=rest+(up-rest)*morph.x+(down-rest)*morph.y;
       float motion=sin(2.*t+g*4.+point.x);
       if(rest.w<.14)point.xy+=vec2(.021,.025)*motion*noise.z;
 
-      vec4 p=point;
-      p.xz=spin(p.xz,angles.x);
-      p.yz=spin(p.yz,angles.y);
-      p.xy=spin(p.xy,angles.z);
+      vec4 p=vec4(orientation*point.xyz,point.w);
       float focus=1./max(.37,1.-.24*p.z);
       vec2 xy=viewport.zw+p.xy*focus*camera.x;
       gl_Position=vec4(xy*vec2(2.,-2.)/viewport.xy+vec2(-1.,1.),0.,1.);
@@ -181,82 +216,77 @@ function graphics(){
   gl.linkProgram(program)
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
   gl.useProgram(program)
-  const buffers={}
-  upload=(name,a)=>{
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER,records,gl.STATIC_DRAW)
+  for(const [offset,name] of ['restQ','upQ','downQ','noiseQ'].entries()){
     const loc=gl.getAttribLocation(program,name)
-    if(loc<0)return
-    gl.bindBuffer(gl.ARRAY_BUFFER,buffers[name]??=gl.createBuffer())
-    gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW)
-    gl.vertexAttribPointer(loc,4,gl.FLOAT,false,0,0)
+    gl.vertexAttribPointer(loc,4,gl.SHORT,false,32,offset*8)
     gl.enableVertexAttribArray(loc)
   }
-  for(const [name,a] of Object.entries({rest:base,up:high,down:low,noise:grain}))upload(name,a)
-  const [view,angle,morph,camera,light]=['viewport','angles','morph','camera','light'].map(x=>gl.getUniformLocation(program,x))
+  const [view,pose,time,morph,camera,light]=['viewport','orientation','elapsed','morph','camera','light'].map(x=>gl.getUniformLocation(program,x))
+  const matrix=new Float32Array(9)
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.clearColor(0,0,0,1)
   paint=({rise,fall,scale,originX,originY,bank,pitch,roll,strength,tick})=>{
     gl.viewport(0,0,W,H)
     gl.clear(gl.COLOR_BUFFER_BIT)
     gl.uniform4f(view,W,H,originX*ratio,originY*ratio)
-    gl.uniform4f(angle,bank,pitch,roll,tick)
+    // All scales share one camera rotation. Compose it just once per frame.
+    const a=cos(bank),b=sin(bank),c=cos(pitch),d=sin(pitch),e=cos(roll),f=sin(roll)
+    matrix[0]=a*e+b*d*f;matrix[1]=a*f-b*d*e;matrix[2]=b*c
+    matrix[3]=-c*f;matrix[4]=c*e;matrix[5]=d
+    matrix[6]=-b*e+a*d*f;matrix[7]=-b*f-a*d*e;matrix[8]=a*c
+    gl.uniformMatrix3fv(pose,false,matrix)
+    gl.uniform1f(time,tick)
     gl.uniform4f(morph,rise,fall,0,0)
-    gl.uniform4f(camera,scale*ratio,max(.74,scale*ratio/406),6.3*(scale*ratio)**2/limit,0)
+    gl.uniform4f(camera,scale*ratio,max(.74,scale*ratio/406),6.3*(scale*ratio)**2/N,0)
     gl.uniform2f(light,strength,0)
-    gl.drawArrays(gl.POINTS,0,limit)
+    gl.drawArrays(gl.POINTS,0,N)
   }
   canvas.dataset.renderer='webgl'
 }
-// Software drivers often take hundreds of milliseconds per GL submission.
-function fallback(){
-  if(gl){
-    gl.getExtension('WEBGL_lose_context')?.loseContext()
-    const next=canvas.cloneNode(false)
-    canvas.replaceWith(next)
-    canvas=next
-    gl=null
-  }
-  upload=()=>{}
-  software()
-}
-if(gl){
-  const ext=gl.getExtension('WEBGL_debug_renderer_info')
-  const slow=ext&&/SwiftShader|llvmpipe|Software Rasterizer|Microsoft Basic Render/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
-  if(slow&&canvas.dataset.test!=='gpu')fallback()
-  else try{graphics()}catch{fallback()}
-}else software()
+if(gl)try{graphics()}catch{release()}
+if(!gl)software()
 
 // The smaller moths have individual flight paths and wing phases. Project
 // each in a tightly cropped buffer instead of clearing another viewport.
 // This shares the 3-D joints and lighting even on the software path.
-const tiny=pack(18500,count)
+const tiny=pack(21000,Math.floor(count*N/total))
+if(!gl)records=null
+// Keep the wing print transparent without a full-screen blend layer.
+const filmInk=new Uint8ClampedArray(1024),ink=new Uint32Array(filmInk.buffer)
+for(let i=0;i<256;i++){
+  filmInk[4*i]=filmInk[4*i+1]=255
+  filmInk[4*i+2]=248
+  filmInk[4*i+3]=i
+}
 function companion(){
   const plate=document.createElement('canvas')
   plate.setAttribute('aria-hidden','true')
   plate.className='silk'
-  plate.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:1;mix-blend-mode:screen;transform-origin:center;will-change:transform'
+  plate.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:1;transform-origin:center;will-change:transform'
   front.append(plate)
-  const ctx=plate.getContext('2d',{alpha:false})
+  const ctx=plate.getContext('2d')
   const {neutral,lift,dip}=tiny
   let image,width
-  return function project(cx,cy,r,bank,pitch,roll,angle,opacity,render=true){
+  return function project(cx,cy,r,bank,pitch,roll,angle,opacity){
     const b=max(2,2*Math.ceil(r*1.5))
-    // The guide can change apparent scale continuously during a scroll.
-    // Keep its backing store fixed, so a bank never reallocates its canvas.
-    const size=plate===guide?190:min(220,2*Math.ceil(b*.5*min(devicePixelRatio,1.65)))
+    // Supersample at standard density too. Rotation and translation are
+    // applied to the filtered light field only after the physical projection.
+    const size=min(220,2*Math.ceil(b*.5*silkDensity))
     plate.style.transform='translate3d('+ (cx-b/2)+'px,'+(cy-b/2)+'px,0) rotate('+roll+'rad)'
-    if(!render)return
     if(width!==b){
       width=b
       plate.style.width=plate.style.height=b+'px'
     }
     if(!image||image.w!==size){
       plate.width=plate.height=size
-      image=exposure(ctx,size,size)
+      image=exposure(ctx,size,size,ink)
     }
     const data=image.light
     data.fill(0)
     const cb=cos(bank),sb=sin(bank),cp=cos(pitch),sp=sin(pitch),R=size/3
     const t=abs(angle), wing=angle>0?lift:dip
-    const samples=min(tiny.n,Math.ceil(8*R*R)+1600)
+    const samples=min(tiny.n,Math.ceil(5*R*R)+1250)
     const gain=opacity*R*R*365/samples
     for(let i=0;i<4*samples;i+=4){
       const X=neutral[i]+wing[i]*t,Y=neutral[i+1]+wing[i+1]*t,Z=neutral[i+2]+wing[i+2]*t
@@ -272,13 +302,6 @@ function companion(){
     image.show(0,0)
   }
 }
-// A seventh projection, drawn only by the scroll sequence outside the cover.
-window.drawGuide=companion()
-const guide=front.lastElementChild
-guide.className="guide"
-home.appendChild(guide)
-guide.hidden=true
-window.dispatchEvent(new Event('guideready'))
 const flock=Array.from({length:6},companion)
 // Centre, orbital radii, starting angle, speed, half-span and exposure.
 // The two paths leave a clear corridor for the wordmark and reading link.
@@ -295,11 +318,10 @@ const narrow=[
   [.278,.188,.185,.038,.85,.61,.037,.63],
   [.29,.188,.184,.035,-.49,.419,.043,.54],
   [.825,.459,.113,.034,1.84,-.489,.055,.8],
-  [.809,.46,.117,.028,2.07,-.31,.026,.51],
-  [.257,.483,.13,.022,.89,.687,.036,.52]
+  [.809,.447,.117,.028,2.07,-.31,.026,.51],
+  [.257,.464,.13,.022,.89,.687,.036,.52]
 ]
-const wingStamp=new Float64Array(6)
-function pass(t,force){
+function pass(t){
   const paths=mobile?narrow:wide
   for(let i=0;i<paths.length;i++){
     const [cx,cy,rx,ry,start,speed,radius,exposure]=paths[i]
@@ -308,28 +330,26 @@ function pass(t,force){
     const vx=-rx*ww*speed*sin(a),vy=ry*hh*speed*cos(a)
     const heading=Math.atan2(vx,-vy)+.21*sin(angle)
     const size=radius*min(ww,hh*(mobile?1:1.88)),depth=.89+.11*cos(q*2+i)
-    const x=ww*(cx+rx*cos(a))+size*(.185*sin(angle)+px*.65)
-    const y=hh*(cy+ry*sin(a))+size*(.25*cos(angle*.82)+py*.47)
+    const x=max(size*1.08,min(ww-size*1.08,ww*(cx+rx*cos(a))+size*(.185*sin(angle)+px*.65)))
+    const y=max(size*1.08,min(hh-size*1.08,hh*(cy+ry*sin(a))+size*(.25*cos(angle*.82)+py*.47)))
     const stroke=tau*t*(3.6+i*.21)+i*1.73+.54*sin(angle)
     const lift=.19+(.41+.26*cos(t*2.47+i))*sin(stroke)
     const bank=.29*cos(angle*.85)+.19*sin(a)
-    // Translation stays at display rate. Stagger short wing exposures while
-    // the flock is nearly still, and spend nothing on the sleeping large moth.
-    const snap=Math.floor(t*65+i/6)
-    flock[i](x,y,size,bank,-.32+.24*sin(angle),heading,lift,exposure*depth,force||snap!==wingStamp[i])
-    wingStamp[i]=snap
+    flock[i](x,y,size,bank,-.32+.24*sin(angle),heading,lift,exposure*depth)
   }
 }
-let ww,hh,mobile,visible=false
+let ww,hh,mobile,silkDensity,visible=false
 let frame=0,last=0,started=0,px=0,py=0,mx=0,my=0,tick=0,idleAt=0,refresh=true
-let stride=1,elapsed=0,draws=0,quiet=false,flockTime=0
+let stride=1,elapsed=0,draws=0,flockTime=0,attention=1
 const again=()=>{if(visible&&!frame&&!document.hidden)frame=requestAnimationFrame(draw)}
 function size(){
   if(home.hidden)return
   refresh=true
   ww=canvas.clientWidth;hh=canvas.clientHeight
-  mobile=matchMedia('(max-width:760px),(max-width:1050px) and (orientation:portrait)').matches
-  ratio=gl?min(1.65,devicePixelRatio,sqrt(3000000/(ww*hh))):min(1,sqrt(1100000/(ww*hh)))
+  mobile=matchMedia('(max-width:760px),(max-width:1050px) and (orientation:portrait)').matches&&
+    !matchMedia('(min-width:510px) and (max-height:620px) and (orientation:landscape)').matches
+  silkDensity=max(1.25,min(devicePixelRatio,2))
+  ratio=min(2,devicePixelRatio,sqrt((gl?3000000:1100000)/(ww*hh)))
   W=Math.round(ww*ratio);H=Math.round(hh*ratio)
   if(canvas.width!==W)canvas.width=W
   if(canvas.height!==H)canvas.height=H
@@ -338,37 +358,33 @@ function size(){
 function draw(time){
   frame=0
   if(!visible||document.hidden||home.hidden||!W||document.querySelector('dialog[open]')){last=0;return}
-  const dt=last?min(.06,(time-last)/1000):0
+  const dt=last?min(.08,(time-last)/1000):0
   const moving=!reduced.matches
   if(!started){started=time;idleAt=time+4450}
   const active=clamp((idleAt-time)/850)
-  if(quiet&&moving&&!refresh&&!active&&time-last<15){again();return}
   last=time
-  if(moving)flockTime+=dt*(.105+.895*active)
-  if(quiet&&moving&&!refresh&&!active){
-    pass(flockTime,false)
-    again();return
-  }
+  // Let activity subside into a long, continuous idle wingbeat. The
+  // smaller moths glide at their own pace on the same display clock.
+  attention+=(active-attention)*(1-Math.exp(-dt*4))
+  if(moving)flockTime+=dt*(.56+.44*attention)
   const start=performance.now(),force=refresh||!moving
   refresh=false
   const delta=moving?(1-Math.exp(-dt*5)):1
   px+=((moving?mx:0)-px)*delta;py+=((moving?my:0)-py)*delta
   if(!moving)tick=0
-  else tick+=dt*active
-  quiet=!moving||(!active&&abs(px-mx)+abs(py-my)<.002)
+  else tick+=dt*(.66+.34*attention)
 
-  const centerY=mobile?hh*.315:hh*.506
-  const scale=mobile?min(ww*.482,hh*.265):min(ww*.28,hh*.475)
+  const centerY=mobile?hh*.315:hh*(hh<524?.543:.506)
+  const scale=mobile?min(ww*.482,hh*.265):min(ww*.28,hh*(hh<524?.407:.475))
   const beat=sin(tick*1.36+.5)*.44+.015+.085*sin(tick*2.72)+.15*px
   const offset=sin(tick*.62)
   const originX=ww*(mobile?.526:.738)+px*scale*.035
   const originY=centerY+scale*(.016*offset+.026*py)
   const roll=-.59+offset*.063+.055*px,bank=.215+.125*offset+.14*px,pitch=-.245-.1*offset+py*.26
-  paint({rise:max(0,beat),fall:max(0,-beat),scale,originX,originY,bank,pitch,roll,strength:1.12,tick,full:quiet||force})
-  pass(moving?flockTime:4,force)
-  // Only shed grains after sustained CPU pressure. Reduced motion and the
-  // resting pose always receive the full print.
-  if(!gl&&!quiet&&!force){
+  paint({rise:max(0,beat),fall:max(0,-beat),scale,originX,originY,bank,pitch,roll,strength:1.12,tick,full:force})
+  pass(moving?flockTime:4)
+  // Preserve the full grain in reduced motion and on every resize.
+  if(!gl&&!force){
     elapsed+=performance.now()-start
     if(++draws===24){
       if(elapsed>24*10&&stride<3)stride++
@@ -385,9 +401,9 @@ function interact(duration){
 }
 
 new IntersectionObserver(entries=>{
-  visible=entries[entries.length-1].intersectionRatio>=.001
+  visible=entries[entries.length-1].intersectionRatio>=.16
   if(visible){refresh=true;last=0;interact(started?1220:4450)}
-},{threshold:.001}).observe(front)
+},{threshold:.16}).observe(front)
 addEventListener('pointermove',e=>{
   if(!visible||e.pointerType==='touch'||reduced.matches||!ww||!hh||home.hidden)return
   mx=e.clientX/ww*2-1;my=e.clientY/hh*2-1;interact(1520)

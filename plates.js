@@ -15,8 +15,9 @@ function weave(){
     d.data[i]=d.data[i+1]=d.data[i+2]=n;d.data[i+3]=255
   }
   c.putImageData(d,0,0)
-  document.getElementById('contents').style.setProperty('--linen','url('+linen.toDataURL()+')')
-  document.documentElement.style.setProperty('--paper-grain','url('+linen.toDataURL()+')')
+  const grain='url('+linen.toDataURL()+')'
+  document.getElementById('contents').style.setProperty('--linen',grain)
+  document.documentElement.style.setProperty('--paper-grain',grain)
 }
 const plate=Array.from(document.querySelectorAll('.plate'))
 function etch(i,draw){

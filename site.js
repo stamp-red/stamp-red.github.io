@@ -23,11 +23,88 @@ const samples=[
   'Two headings look random on their own. Together, they reveal a pattern.'
 ]
 const mast=$('mast')
+const menu=$('menu'),trigger=$('menu-trigger'),links=$('menu-links')
+const options=all('#menu-links a')
+let opened=false,split=null
+links.inert=true
+// The four liquid reflections and their faces share a single playhead.
+// Change direction at the current frame, including during a second reversal.
+function settled(){
+  if(split)for(const a of split)a.onfinish=null
+  split=null
+  menu.classList.remove('flowing')
+}
+function flow(next){
+  if(!moving||document.hidden||!menu.getAnimations){settled();return}
+  const fresh=!split
+  if(fresh){
+    menu.classList.add('flowing')
+    split=menu.getAnimations({subtree:true}).filter(a=>
+      a.animationName && a.effect.target!==trigger.firstElementChild)
+    if(!split.length){settled();return}
+  }
+  const clock=split[0],end=clock.effect.getTiming().duration
+  const position=fresh?(next?0:end):clock.currentTime
+  if(next?position>=end:position<=0){settled();return}
+  for(const a of split){
+    a.currentTime=position
+    a.playbackRate=next?1:-1.48
+    a.play()
+  }
+  clock.onfinish=()=>{
+    if(split?.[0]===clock&&clock.playState==='finished'&&opened===next)settled()
+  }
+}
+pref.addEventListener('change',settled)
+function showMenu(next,returnFocus=false){
+  if(opened===next)return
+  opened=next
+  menu.classList.toggle('unfurl',next)
+  trigger.setAttribute('aria-expanded',String(next))
+  trigger.firstElementChild.textContent=next?'Done':'Menu'
+  links.inert=!next
+  flow(next)
+  if(returnFocus)trigger.focus({preventScroll:true})
+}
+trigger.onclick=()=>showMenu(!opened)
+menu.addEventListener('keydown',e=>{
+  const index=options.indexOf(document.activeElement)
+  if(e.key==='Escape'&&opened){
+    e.preventDefault()
+    e.stopPropagation()
+    showMenu(false,true)
+  }else if(['ArrowDown','ArrowUp','ArrowRight','ArrowLeft'].includes(e.key)){
+    e.preventDefault()
+    e.stopPropagation()
+    const step=['ArrowDown','ArrowRight'].includes(e.key)?1:-1
+    showMenu(true)
+    options[(index<0?(step>0?0:2):(index+step+3)%3)].focus({preventScroll:true})
+  }
+})
+addEventListener('pointerdown',e=>{if(opened&&!menu.contains(e.target))showMenu(false)},{passive:true})
+menu.addEventListener('focusout',e=>{if(!menu.contains(e.relatedTarget))showMenu(false)})
+addEventListener('scroll',()=>{if(opened)showMenu(false)},{passive:true})
+document.addEventListener('visibilitychange',()=>{if(document.hidden){showMenu(false);settled()}})
+
+// At the center of the eclipse, leave only the film. The top edge,
+// a tap on the scene, or keyboard focus brings back the global controls.
+let controlsTimer
+function revealControls(e){
+  if(!document.body.classList.contains('eclipse-only'))return
+  if(e.type==='pointermove'&&(e.pointerType!=='mouse'||e.clientY>mast.offsetHeight+16))return
+  mast.classList.add('requested')
+  clearTimeout(controlsTimer)
+  controlsTimer=setTimeout(()=>mast.classList.remove('requested'),2200)
+}
+for(const type of ['pointermove','pointerdown'])addEventListener(type,revealControls,{passive:true})
 let current=null
 function active(){
   mast.classList.toggle('ground',!!detail||folio>=0||scrollY>24)
   let here=folio>=0?'research':detail?'papers':sections.filter(el=>el.getBoundingClientRect().top<innerHeight*.47).at(-1)?.id
   if(scrollY+innerHeight>=root.scrollHeight-2&&!detail&&folio<0)here='people'
+  const alone=here==='philosophy'&&Math.abs($('philosophy').getBoundingClientRect().top)<=innerHeight*.24
+  document.body.classList.toggle('eclipse-only',alone)
+  if(!alone)mast.classList.remove('requested')
   if(current===here)return
   current=here
   for(const a of all('#sections a')){
@@ -39,6 +116,7 @@ addEventListener('scroll',active,{passive:true})
 addEventListener('resize',active)
 // One stable selection. A passing pointer only tilts the cover.
 const volumes=all('.spine')
+let lastTap=null, revealTimer
 $('contents').setAttribute('role','tablist')
 function choose(p){
   for(const el of volumes){
@@ -58,14 +136,39 @@ for(const [i,el] of volumes.entries()){
   el.setAttribute('role','tab')
   el.setAttribute('aria-controls','selection')
   el.href=asset(p.pdf)
+  const openVolume=()=>{
+    lastTap=null
+    if(folio<0)navigate('#research/'+p.id)
+  }
+  let device
+  el.addEventListener('pointerdown',e=>{device=e.pointerType})
   el.addEventListener('click',e=>{
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
-    e.preventDefault();choose(p)
-    const end=$('selection').querySelector('.pair').getBoundingClientRect().bottom
-    const top=el.getBoundingClientRect().top-$('mast').offsetHeight-14
-    if(end>innerHeight-14&&top>0)travelTo(scrollY+Math.min(top,end-innerHeight+24),moving)
+    e.preventDefault()
+    const touch=(e.pointerType||device)==='touch',now=performance.now()
+    if(touch&&lastTap?.el===el&&now-lastTap.t<400&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<28){
+      openVolume()
+      return
+    }
+    lastTap=touch?{el,t:now,x:e.clientX,y:e.clientY}:null
+    choose(p)
+    // Leave the cover beneath the pointer until the second press can land.
+    const y=scrollY
+    clearTimeout(revealTimer)
+    revealTimer=setTimeout(()=>{
+      if(scrollY!==y||$('home').hidden||el.tabIndex!==0)return
+      const end=one('#selection .pair').getBoundingClientRect().bottom
+      const top=el.getBoundingClientRect().top-mast.offsetHeight-14
+      if(end>innerHeight-14&&top>0)travelTo(y+Math.min(top,end-innerHeight+24),moving)
+    },440)
+  })
+  el.addEventListener('dblclick',e=>{
+    if(e.button||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return
+    e.preventDefault()
+    openVolume()
   })
   el.onkeydown=e=>{
+    if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();openVolume();return}
     if(e.key===' '){e.preventDefault();choose(p);return}
     const col=matchMedia('(max-width:760px),(max-width:1050px) and (orientation:portrait)').matches?3:6
     const k={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:5,...(col===3?{ArrowDown:i+col,ArrowUp:i-col}:{})}[e.key]
@@ -76,14 +179,6 @@ for(const [i,el] of volumes.entries()){
   }
 }
 choose(papers[0])
-const first=$('conclusion').textContent
-let expired=false
-$('advance').onclick=()=>{
-  expired=!expired
-  $('philosophy').classList.toggle('expired',expired)
-  $('conclusion').textContent=expired?'Two or three. The third copy could be deleted just before or after expiry.':first
-  $('advance').innerHTML=expired?'Try again '+svg('rewind'):'Expire link '+svg('arrow')
-}
 // Keep the films alive only in view. Reduced motion uses the still exposures.
 for(const film of all('video[data-scene]')){
   let visible=false
@@ -151,6 +246,7 @@ function searchAll(){
   one('.matches').scrollTop=0
 }
 function showSearch(){
+  showMenu(false,opened)
   interrupt()
   if(!search.open)search.showModal()
   $('q').focus();$('q').select();searchAll()
@@ -163,7 +259,6 @@ $('q').onkeydown=e=>{
     if(first){e.preventDefault();e.key==='Enter'?first.click():first.focus()}
   }
 }
-for(const b of all('[data-find]'))b.onclick=showSearch
 function list(){
   const p=detail, words=tokens($('local-query').value)
   const rows=flat.filter(x=>x.p===p&&matches(x.text,words,x.p,x.r))
@@ -219,16 +314,13 @@ function showNote(title,html){
   $('note-title').textContent=title;$('note-copy').innerHTML=html
   note.showModal();note.scrollTop=0
 }
-$('edition').onclick=()=>showNote('Edition notes',`<p>Six AI-assisted drafts · 28 December 2026</p>
-<p>Each result has an internal audit. The drafts haven’t been peer reviewed or formally verified.</p>
-<p>We use synthetic examples and only test with permission.</p>`)
 $('credits').onclick=()=>showNote('Credits',`<p>STAMP by Mani Marami Milani and PingPlus.</p>
 <p>Moth — <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Satin_White_Moth_%28Palpita_flegia%29_%2823380162336%29.jpg">Christopher Johnson</a>, Insects Unlocked, UT Austin (CC0).</p>
 <p>Owl — <a href="https://commons.wikimedia.org/wiki/File:Tyto_alba_close_up.jpg">Stevie B</a>, cropped and printed in monochrome. <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</p>
 <p>Raven — <a href="https://commons.wikimedia.org/wiki/File:Ravaged_Raven_in_Flight.jpg">Jessie Eastland</a>. Original and adapted negative under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
 <p>Public domain — <a href="https://commons.wikimedia.org/wiki/File:1919_eclipse_positive.jpg">Sobral eclipse</a> and Michelangelo’s <a href="https://commons.wikimedia.org/wiki/File:Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg">Creation of Adam</a>.</p>
-<p>Sound — <em>Afterimage</em> and <em>Cistern</em>, original music and cave ambience made with Sound.</p>
-<p>Cormorant Garamond, DM Sans, DM Mono and Mozilla PDF.js.</p>`)
+<p>Sound — <em>Afterimage</em> and <em>Cistern</em>, original music and cave ambience made with Sound. Paper and switch sounds edited from original Sound recordings.</p>
+<p>Latin Modern Roman, Unscii 8 Thin, Instrument Serif, DM Sans, DM Mono and Mozilla PDF.js.</p>`)
 for(const dlg of [note,search]){
   dlg.querySelector('.exit').onclick=()=>dlg.close()
   dlg.onclick=e=>{
@@ -246,6 +338,7 @@ const startTitle='STAMP — Mathematics and security'
 // A new wheel, touch, pointer, or scrolling key takes priority over anchor travel.
 let travelFrame=0
 function interrupt(){
+  clearTimeout(revealTimer)
   removeEventListener('wheel',interrupt)
   cancelAnimationFrame(travelFrame)
   travelFrame=0
@@ -276,6 +369,8 @@ function travelTo(y,smooth){
   travelFrame=requestAnimationFrame(move)
 }
 function route(hash,animate=false,restore=false){
+  lastTap=null
+  showMenu(false)
   interrupt()
   const last=folio, previous=detail
   folio=hash==='#research'?0:papers.findIndex(x=>hash==='#research/'+x.id)+1||-1
@@ -296,6 +391,7 @@ function route(hash,animate=false,restore=false){
     document.title=p.title+' — STAMP'
   }else{
     if(inBook){
+      if(turning&&folio!==last)dispatchEvent(new CustomEvent('stamp-turn',{detail:folio>last?'next':'return'}))
       window.book.open(folio,last,moving&&turning,navigate,ref,svg)
       document.title=(folio?papers[folio-1].topic+' — ':'')+'Our research — STAMP'
     }else{window.book.close();document.title=startTitle}
