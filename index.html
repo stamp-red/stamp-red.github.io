@@ -16,6 +16,8 @@ window.asset = path => path
 <link rel="stylesheet" href="edition.css">
 <link rel="stylesheet" href="scenes.css">
 <link rel="stylesheet" href="service.css">
+<link rel="stylesheet" href="proofs.css">
+<link rel="stylesheet" href="incidents.css">
 </head>
 <body>
 <svg width="0" height="0" class="glyphs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -95,8 +97,28 @@ window.asset = path => path
       <noscript>AI-assisted review drafts with internal audits. Choose a paper to open the original PDF.</noscript>
     </div>
   </section>
-  <section id="philosophy" aria-label="Eclipse">
+  <section id="philosophy" aria-label="Eclipse and open source">
     <div class="eclipse"><video aria-hidden="true" loop muted playsinline preload="none" poster="art/eclipse.webp" data-scene="art/eclipse.webm" width="1152" height="432"></video></div>
+    <div id="exposures">
+      <div class="incident-strip" aria-hidden="true">
+        <div class="incident-track">
+          <div class="incident-set">
+            <a href="https://www.hackerone.com/security-updates/klue-2026-06" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/hackerone.webp" alt="HackerOne" decoding="async" fetchpriority="low"></a>
+            <a href="https://blog.adobe.com/en/publish/2013/10/03/important-customer-security-announcement" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/adobe.webp" alt="Adobe" decoding="async" fetchpriority="low"></a>
+            <a href="https://www.rapid7.com/blog/post/2021/05/13/rapid7s-response-to-codecov-incident/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/rapid7.webp" alt="Rapid7" decoding="async" fetchpriority="low"></a>
+            <a href="https://www.ftc.gov/news-events/news/press-releases/2024/10/ftc-takes-action-against-marriott-starwood-over-multiple-data-breaches" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/marriott.webp" alt="Marriott" decoding="async" fetchpriority="low"></a>
+            <a href="https://www.fox-it.com/be/research/lessons-learned-from-a-man-in-the-middle-attack/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/foxit.webp" alt="Fox-IT" decoding="async" fetchpriority="low"></a>
+            <a href="https://www.ftc.gov/news-events/news/press-releases/2019/07/equifax-pay-575-million-part-settlement-ftc-cfpb-states-related-2017-data-breach" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/equifax.webp" alt="Equifax" decoding="async" fetchpriority="low"></a>
+            <a href="https://www.theguardian.com/business/2017/sep/25/deloitte-hit-by-cyber-attack-revealing-clients-secret-emails" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/deloitte.webp" alt="Deloitte" decoding="async" fetchpriority="low"></a>
+            <a href="https://www.sec.gov/newsroom/press-releases/2018-71" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/yahoo.webp" alt="Yahoo" decoding="async" fetchpriority="low"></a>
+          </div>
+        </div>
+      </div>
+      <div class="incident-controls">
+        <button type="button" id="incident-open" aria-controls="incidents" aria-haspopup="dialog">Exposure reports</button>
+      </div>
+      <p class="ownership">We’re tired of taking a vendor’s word for where our data goes. When you own the code, you can inspect it, run it locally, and decide what leaves your machine. With open source, a fix you write today can protect people you’ll never meet.</p>
+    </div>
   </section>
   <section id="project" aria-labelledby="mapp">
     <div class="reach"><video aria-hidden="true" loop muted playsinline preload="none" poster="art/hands.webp" data-scene="art/hands.webm" width="1152" height="432"></video></div>
@@ -174,6 +196,46 @@ window.asset = path => path
     <div id="service-hint"></div>
   </div>
 </dialog>
+<dialog id="incidents" aria-labelledby="incident-title">
+  <div class="incident-heading">
+    <h2 id="incident-title">Data exposure reports</h2>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </div>
+  <ul>
+    <li>
+      <a href="https://www.hackerone.com/security-updates/klue-2026-06" target="_blank" rel="noopener noreferrer">HackerOne · 2026 <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+      <p>HackerOne said an intruder copied customer relationship records through its vendor Klue. It found no indication that customer vulnerability data was accessed.</p>
+    </li>
+    <li>
+      <a href="https://blog.adobe.com/en/publish/2013/10/03/important-customer-security-announcement" target="_blank" rel="noopener noreferrer">Adobe · 2013 <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+      <p>Adobe reported that intruders accessed customer IDs and encrypted passwords. It also said some order records may have been taken.</p>
+    </li>
+    <li>
+      <a href="https://www.rapid7.com/blog/post/2021/05/13/rapid7s-response-to-codecov-incident/" target="_blank" rel="noopener noreferrer">Rapid7 · 2021 <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+      <p>Rapid7 said the Codecov breach exposed internal repositories containing alert information for some managed detection customers.</p>
+    </li>
+    <li>
+      <a href="https://www.ftc.gov/news-events/news/press-releases/2024/10/ftc-takes-action-against-marriott-starwood-over-multiple-data-breaches" target="_blank" rel="noopener noreferrer">Marriott · 2018–2020 <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+      <p>The FTC said intruders accessed 5.2 million guest records on Marriott’s network, including contact details and loyalty account information.</p>
+    </li>
+    <li>
+      <a href="https://www.fox-it.com/be/research/lessons-learned-from-a-man-in-the-middle-attack/" target="_blank" rel="noopener noreferrer">Fox-IT · 2017 <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+      <p>Fox-IT reported that an attacker intercepted twelve file transfers through its client portal. Three files contained confidential client information.</p>
+    </li>
+    <li>
+      <a href="https://www.ftc.gov/news-events/news/press-releases/2019/07/equifax-pay-575-million-part-settlement-ftc-cfpb-states-related-2017-data-breach" target="_blank" rel="noopener noreferrer">Equifax · 2017 <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+      <p>The FTC said the breach affected about 147 million people. Exposed records included birth dates and Social Security numbers.</p>
+    </li>
+    <li>
+      <a href="https://www.theguardian.com/business/2017/sep/25/deloitte-hit-by-cyber-attack-revealing-clients-secret-emails" target="_blank" rel="noopener noreferrer">Deloitte · 2017 <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+      <p>The Guardian reported that a breach of Deloitte’s email system exposed confidential emails and plans belonging to some clients.</p>
+    </li>
+    <li>
+      <a href="https://www.sec.gov/newsroom/press-releases/2018-71" target="_blank" rel="noopener noreferrer">Yahoo · 2014 <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+      <p>The SEC reported that intruders stole information from hundreds of millions of accounts, including email addresses and birth dates.</p>
+    </li>
+  </ul>
+</dialog>
 <script src="catalog.js"></script>
 <script src="reader.js"></script>
 <script src="book.js"></script>
@@ -186,5 +248,6 @@ window.asset = path => path
 <script src="glass.js"></script>
 <script src="swarm.js"></script>
 <script src="service.js"></script>
+<script src="incidents.js"></script>
 </body>
 </html>

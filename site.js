@@ -86,7 +86,7 @@ menu.addEventListener('focusout',e=>{if(!menu.contains(e.relatedTarget))showMenu
 addEventListener('scroll',()=>{if(opened)showMenu(false)},{passive:true})
 document.addEventListener('visibilitychange',()=>{if(document.hidden){showMenu(false);settled()}})
 
-// At the center of the eclipse, leave only the film. The top edge,
+// At the center of the eclipse, hide the mast. The top edge,
 // a tap on the scene, or keyboard focus brings back the global controls.
 let controlsTimer
 function revealControls(e){
@@ -269,45 +269,82 @@ function list(){
     groups.get(n).items.push(r)
   }
   const html=[...groups].map(([n,c])=>`<details class="chapter" ${words.active?'open':''}>
-    <summary><span>${n}</span><b>${esc(c.name)}</b>${svg('arrow')}</summary>
+    <summary><span>${n.padStart(2,'0')}</span>${esc(c.name)}</summary>
     ${c.items.map(r=>record(p,r)).join('')}</details>`).join('')
   $('results').innerHTML=html||empty
-  $('total').textContent=count(rows.length,'result')
+  $('total').textContent=count(rows.length,'result')+'.'
+  if(!one('#paper [data-selected]'))selectProof(one('#results summary, #results button'))
+}
+function selectProof(row,focus=false){
+  if(!row)return
+  one('#paper [data-selected]')?.removeAttribute('data-selected')
+  row.setAttribute('data-selected','')
+  if(focus){
+    row.focus({preventScroll:true})
+    row.scrollIntoView({block:'nearest'})
+  }
+}
+const proofRows='summary,a,button,input'
+$('paper').addEventListener('focusin',e=>{if(e.target.matches(proofRows))selectProof(e.target)})
+function proofKeys(e){
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||opened||one('dialog[open]'))return
+  const key=e.key, input=$('local-query'), row=one('#paper [data-selected]')
+  const chapter=row?.closest('details[open]')
+  if(e.target===input){
+    if(key==='Enter'){
+      e.preventDefault()
+      const first=one('#results .record')
+      if(first){first.closest('details').open=true;selectProof(first,true);first.click()}
+      return
+    }
+    if(!['ArrowDown','ArrowUp','Escape'].includes(key))return
+  }
+  if(key==='Escape'){
+    e.preventDefault()
+    if(chapter){
+      chapter.open=false
+      selectProof(chapter.querySelector('summary'),true)
+    }else if(input.value){
+      input.value='';input.oninput();selectProof(input,true)
+    }else if(e.target===input)selectProof(one('#results summary'),true)
+    else navigate('#papers')
+  }else if(['ArrowDown','ArrowUp','Home','End'].includes(key)){
+    e.preventDefault()
+    const items=Array.from($('paper').querySelectorAll(proofRows)).filter(el=>!el.matches('details:not([open]) a'))
+    const i=items.indexOf(row)+(key==='ArrowUp'?-1:1)
+    selectProof(items[key==='Home'?0:key==='End'?items.length-1:(i+items.length)%items.length],true)
+  }else if(key==='Enter'&&row&&e.target!==row){
+    e.preventDefault()
+    selectProof(row,true)
+    if(row!==input)row.click()
+  }
 }
 function paperView(p){
   choose(p)
   const next=papers[(papers.indexOf(p)+1)%papers.length]
   const h=p.results.find(r=>r.number===p.highlight)
-  $('paper').innerHTML=`<nav class="book-nav" aria-label="Paper navigation">
-    <a href="#papers">${svg('arrow','west')} All papers</a><a href="#paper/${next.id}">Paper ${next.id} ${svg('arrow')}</a>
-  </nav>
-  <div class="paper-grid">
-    <article class="abstract">
-      <div class="caveat">Paper ${p.id} · AI-assisted draft</div>
-      <h1>${esc(p.title)}</h1>
-      <p class="example">${esc(samples[papers.indexOf(p)])}</p>
-      <div class="pair">${ref(p,null,false,'Read paper '+svg('arrow'),'primary')}${ref(p,null,true,'Full audit','text-link').replace('<a ','<a id="full-audit" ')}</div>
-      <div class="figure-link">${ref(p,h,false,h.kind+' '+h.number+' '+svg('arrow'),'text-link')}</div>
-    </article>
-    <section class="catalogue" aria-label="Index of results">
-      <h2>Proof index</h2>
-      <div class="subhead">
-        <div class="query-box">${svg('search')}<input type="search" id="local-query" placeholder="Find a result" aria-label="Filter this paper by chapter, number or title"><small id="total" role="status"></small></div>
-      </div>
-      <div id="results"></div>
-      <a class="text-link book-end" href="#paper/${next.id}">${next.topic} ${svg('arrow')}</a>
-    </section>
-  </div>`
+  const paper=$('paper')
+  paper.innerHTML=`<h1 title="${esc(p.title)}&#10;${esc(samples[papers.indexOf(p)])}">Proof index &nbsp; <span>Paper ${p.id} &nbsp; ${esc(p.topic)}</span></h1>
+    <label class="proof-filter">Find <input type="search" id="local-query" placeholder="Title or number" aria-label="Filter this paper by chapter, number or title"></label>
+    <section id="results" aria-label="Index of results"></section>
+    <nav aria-label="Paper navigation">
+      ${ref(p,null,false,'Read paper','','Read paper '+p.id+' — '+p.title)}
+      ${ref(p,null,true,'Full audit').replace('<a ','<a id="full-audit" ')}
+      ${ref(p,h,false,'Featured '+h.kind+' '+h.number,'figure-link')}
+      <a href="#paper/${next.id}">Next paper &nbsp; ${next.id}</a>
+      <a href="#papers">All papers</a>
+    </nav>
+    <div class="proof-count"><span>AI-assisted draft</span><span id="total" role="status"></span></div>
+    <div class="proof-hint">Select with arrow keys<br>Press enter to open</div>
+    <div class="proof-hint touch">Tap a chapter to expand<br>Tap a result to read</div>`
   list()
-  $('local-query').oninput=()=>{
-    const bar=one('.subhead')
-    const y=one('.catalogue').getBoundingClientRect().top+scrollY-$('mast').offsetHeight
-    if(bar.getBoundingClientRect().top<=$('mast').offsetHeight+1)scrollTo(0,y)
-    list()
-    // Browser Back can leave this paper without going through navigate().
-    remember()
+  $('local-query').oninput=()=>{list();remember()}
+  paper.onpointermove=e=>{
+    const row=e.target.closest(proofRows)
+    if(row&&!row.hasAttribute('data-selected')&&e.pointerType==='mouse'&&document.activeElement!==$('local-query'))selectProof(row)
   }
-  $('local-query').onkeydown=e=>{if(e.key==='Enter')one('#results .record')?.click()}
+  paper.onclick=e=>selectProof(e.target.closest(proofRows))
+  paper.onkeydown=proofKeys
 }
 function showNote(title,html){
   interrupt()
