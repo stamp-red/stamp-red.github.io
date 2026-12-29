@@ -1,4 +1,4 @@
-/* The still report list and the moving art share the same eight sources. */
+/* The still report list and the moving art share the same sources. */
 ;(()=>{
   const area=document.getElementById('exposures')
   const dialog=document.getElementById('incidents')
@@ -13,5 +13,11 @@
     sync()
   }).observe(track.parentElement)
   document.addEventListener('visibilitychange',sync)
+  // Keep the focused source and its summary together beneath the sticky heading.
+  dialog.addEventListener('focusin',event=>{
+    if(event.target.matches('li a:focus-visible')){
+      event.target.closest('li').scrollIntoView({block:'nearest'})
+    }
+  })
   document.getElementById('incident-open').addEventListener('click',()=>dialog.showModal())
 })()

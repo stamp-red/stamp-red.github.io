@@ -43,22 +43,22 @@
 #incidents :is(p,li){font:400 clamp(17px,1.3vw,20px)/1.32 var(--copy)}
 #incidents ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:1.1em 4em}
 @media(max-width:850px){#incidents ul{grid-template-columns:1fr;gap:1em}}
-#incidents li{break-inside:avoid}
+#incidents li{break-inside:avoid;scroll-margin-block:calc(60px + 4svh) 10px}
 #incidents a{scroll-margin-top:6em;display:inline-flex;gap:.75em;align-items:center;min-height:44px}
 #incidents a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.35em}
 #incidents svg{width:1em;height:1em;stroke:currentColor;stroke-width:1.5;fill:none}
 @keyframes report-drift{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 @keyframes report-flash{0%,11%,100%{opacity:.96}4%{opacity:.52}7%{opacity:1}}
 @media(prefers-reduced-motion:no-preference){
-  .js .incident-track{animation:report-drift 39s linear infinite}
+  .js .incident-track{animation:report-drift 117s linear infinite}
   .js .incident-set img{animation:report-flash 8s linear infinite}
-  .incident-set a:nth-child(2) img{animation-delay:-7s}
-  .incident-set a:nth-child(3) img{animation-delay:-6s}
-  .incident-set a:nth-child(4) img{animation-delay:-5s}
-  .incident-set a:nth-child(5) img{animation-delay:-4s}
-  .incident-set a:nth-child(6) img{animation-delay:-3s}
-  .incident-set a:nth-child(7) img{animation-delay:-2s}
-  .incident-set a:nth-child(8) img{animation-delay:-1s}
+  .incident-set a:nth-child(8n+2) img{animation-delay:-7s}
+  .incident-set a:nth-child(8n+3) img{animation-delay:-6s}
+  .incident-set a:nth-child(8n+4) img{animation-delay:-5s}
+  .incident-set a:nth-child(8n+5) img{animation-delay:-4s}
+  .incident-set a:nth-child(8n+6) img{animation-delay:-3s}
+  .incident-set a:nth-child(8n+7) img{animation-delay:-2s}
+  .incident-set a:nth-child(8n) img{animation-delay:-1s}
   #exposures:not([data-playing]) :is(.incident-track,img),
   #exposures:has(#incident-open:focus-visible) :is(.incident-track,img),
   html:has(dialog[open]) #exposures :is(.incident-track,img){animation-play-state:paused}
@@ -82,19 +82,20 @@
   .incident-controls{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){
+  #philosophy .eclipse{width:min(100%,106svh)}
   .incident-strip::after{display:none}
   .incident-track,.incident-set{width:100%;min-width:0}
   .incident-set{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
-  .incident-set a{width:min(89%,30svh);margin:auto}
+  .incident-set a{width:min(89%,18svh);margin:auto}
   .incident-set + .incident-set{display:none}
 }
-@media(prefers-reduced-motion:reduce) and (max-width:1024px){
+@media(prefers-reduced-motion:reduce) and (orientation:portrait){
   .incident-set{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .incident-set a{width:min(89%,24svh)}
+  .incident-set a{width:min(89%,11svh)}
 }
-@media(prefers-reduced-motion:reduce) and (max-width:520px) and (min-height:700px){
-  .incident-set{grid-template-columns:1fr 1fr}
-  .incident-set a{width:min(89%,19svh)}
+@media(prefers-reduced-motion:reduce) and (orientation:landscape) and (max-height:620px){
+  #philosophy .eclipse{width:74svh}
+  .incident-set a{width:min(92%,16svh)}
 }
 html:not(.js) .incident-strip{overflow-x:auto}
 html:not(.js) .incident-controls{display:none}
