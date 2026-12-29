@@ -16,6 +16,9 @@
 }
 
 #project {min-height:100svh}
+@media(orientation:portrait){
+  #project .project-copy p:first-of-type{max-width:34ch}
+}
 
 /* Dissolve the wrists over the outer quarter of each arm. Leave the
    upper wing tips in the central opening untouched. */
@@ -54,13 +57,15 @@
   #project {padding:calc(var(--header) - 6px) 0 3svh}
   #project .reach {width:min(100%,115svh);margin:-1.5svh auto -2.5svh}
   #project #mapp {font-size:clamp(43px,14svh,82px)}
+  #project .pair{margin-top:0}
   #project .project-copy p:first-of-type {
     max-width:none;
-    margin:1.8svh auto 3svh;
-    font-size:clamp(20px,5.6svh,30px)
+    margin:1.5svh auto 2svh;
+    font-size:clamp(16px,min(5.6svh,2.7vw),30px)
   }
 }
-@media(orientation:landscape) and (max-height:360px) {
+@media(orientation:landscape) and (max-height:420px) {
+  #project {padding-top:calc(var(--header) - 18px)}
   #project .reach {width:98svh}
 }
 
