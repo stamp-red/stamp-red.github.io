@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Six questions behind MAPP. Open the illustrated guide to STAMP’s research, papers and proofs.">
+<title>Our research — STAMP</title>
+<link rel="icon" href="art/moth.png">
+<script>
+document.documentElement.classList.add('js')
+window.asset = path => path
+</script>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="reader.css">
+<link rel="stylesheet" href="edition.css">
+</head>
+<body>
+<svg width="0" height="0" class="glyphs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+
+
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.2" cy="10.2" r="6.65"/><path d="m15.3 15.3 5.3 5.3"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+
+
+
+
+<symbol id="i-rewind" viewBox="0 0 24 24"><path d="M4 9a8.4 8.4 0 1 1 .6 7M4 3v6h6"/></symbol>
+</svg>
+<a class="skip" href="#papers">Skip to the papers</a>
+<header id="mast">
+  <nav aria-label="Sections" id="sections">
+    <a href="#papers">Papers</a><a href="#project">MAPP</a><a href="#people">About</a>
+    <button class="find-open" data-find title="Search (/)" aria-label="Search papers and results"><svg><use href="#i-search"/></svg></button>
+    <button id="music" type="button" aria-label="Ambient sound" title="Mute ambient sound" aria-pressed="true">
+      <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </button>
+    <span id="sound-status" role="status"></span>
+  </nav>
+</header>
+<main id="home">
+  <section id="cover" aria-labelledby="title">
+    <canvas id="flight" aria-hidden="true"></canvas>
+    <div class="introduction">
+      <h1 id="title"><img src="art/STAMP.svg" width="643" height="110" alt="STAMP"></h1>
+      <p>What can a log <em>prove?</em></p>
+      <a class="primary" href="#papers">Explore papers <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </section>
+  <section id="papers" aria-labelledby="papers-head">
+    <div class="index">
+      <div class="shelf-head"><h2 id="papers-head">Research <em>papers</em></h2><button id="edition">Edition notes</button></div>
+      <nav id="contents" aria-label="Choose a paper">
+        <a class="spine" id="vol-I" data-paper="I" href="papers/STAMP-I-Log-Retention.pdf" aria-label="Paper I. How Much of a Log Must a Counter Remember?">
+          <span class="binding"><span class="roman">I</span><canvas class="plate" width="400" height="450" aria-hidden="true"></canvas><span class="imprint">STAMP</span><i class="glance" aria-hidden="true"></i></span>
+          <span class="topic">Log retention</span>
+        </a>
+        <a class="spine" id="vol-II" data-paper="II" href="papers/STAMP-II-Text-Comparison.pdf" aria-label="Paper II. Which Matches Survive a Change of Alignment?">
+          <span class="binding"><span class="roman">II</span><canvas class="plate" width="400" height="450" aria-hidden="true"></canvas><span class="imprint">STAMP</span><i class="glance" aria-hidden="true"></i></span>
+          <span class="topic">Text comparison</span>
+        </a>
+        <a class="spine" id="vol-III" data-paper="III" href="papers/STAMP-III-Link-Expiry.pdf" aria-label="Paper III. What Survives Link Expiry?">
+          <span class="binding"><span class="roman">III</span><canvas class="plate" width="400" height="450" aria-hidden="true"></canvas><span class="imprint">STAMP</span><i class="glance" aria-hidden="true"></i></span>
+          <span class="topic">Link expiry</span>
+        </a>
+        <a class="spine" id="vol-IV" data-paper="IV" href="papers/STAMP-IV-Site-Permissions.pdf" aria-label="Paper IV. Exact Site Permissions in Burp Suite DAST">
+          <span class="binding"><span class="roman">IV</span><canvas class="plate" width="400" height="450" aria-hidden="true"></canvas><span class="imprint">STAMP</span><i class="glance" aria-hidden="true"></i></span>
+          <span class="topic">Site permissions</span>
+        </a>
+        <a class="spine" id="vol-V" data-paper="V" href="papers/STAMP-V-Report-Changes.pdf" aria-label="Paper V. What Changed Between Two Security Reports?">
+          <span class="binding"><span class="roman">V</span><canvas class="plate" width="400" height="450" aria-hidden="true"></canvas><span class="imprint">STAMP</span><i class="glance" aria-hidden="true"></i></span>
+          <span class="topic">Report changes</span>
+        </a>
+        <a class="spine" id="vol-VI" data-paper="VI" href="papers/STAMP-VI-Project-Isolation.pdf" aria-label="Paper VI. What Does Project Isolation Guarantee?">
+          <span class="binding"><span class="roman">VI</span><canvas class="plate" width="400" height="450" aria-hidden="true"></canvas><span class="imprint">STAMP</span><i class="glance" aria-hidden="true"></i></span>
+          <span class="topic">Project isolation</span>
+        </a>
+      </nav>
+      <div id="selection" role="tabpanel" tabindex="0"></div>
+      <noscript>AI-assisted review drafts with internal audits. Choose a paper to open the original PDF.</noscript>
+    </div>
+  </section>
+  <section id="philosophy" aria-labelledby="philosophy-head">
+    <div class="eclipse"><video aria-hidden="true" loop muted playsinline preload="none" poster="art/eclipse.webp" data-scene="art/eclipse.webm" width="1152" height="432"></video></div>
+    <div class="thought">
+      <h2 id="philosophy-head">The link expires.<br><em>What’s left?</em></h2>
+      <p id="conclusion" aria-live="polite">Three people save a copy. Two must keep theirs. The third can delete it anytime.</p>
+      <div class="pair"><button class="primary" id="advance">Expire link <svg aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="text-link" href="#paper/III">Paper III <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    </div>
+  </section>
+  <section id="project" aria-labelledby="mapp">
+    <video aria-hidden="true" loop muted playsinline preload="none" poster="art/hands.webp" data-scene="art/hands.webm" width="1152" height="432"></video>
+    <div class="project-copy">
+      <h2 id="mapp"><img src="art/MAPP.svg" width="522" height="110" alt="MAPP"></h2>
+      <p>An open-source workspace for <em>red and blue teams.</em></p>
+      <div class="pair">
+        <a class="primary" href="https://github.com/stamp-red/MAPP" target="_blank" rel="noopener">View on GitHub <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+        <a id="about-project" class="text-link" href="#research">Our research <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+  <section id="people" aria-labelledby="people-head">
+    <div class="portrait" aria-hidden="true">
+      <canvas id="owl" width="892" height="1000"></canvas>
+      <canvas id="bloom" width="446" height="500"></canvas>
+    </div>
+    <div class="people-text">
+      <h2 id="people-head">About <em>STAMP</em></h2>
+      <p>We study the math behind security testing.</p>
+      <p>Different events can leave the same trace. We look for the detail that tells them apart.</p>
+      <div class="people-names">
+        <a class="text-link" href="https://manimarami.com/" target="_blank" rel="noopener">Mani Marami Milani <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+        <span>PingPlus<!-- pingplus write your section here :) --></span>
+      </div>
+    </div>
+  </section>
+</main>
+<main id="paper" hidden></main>
+<main id="research" hidden aria-label="Our research">
+  <div id="volume">
+    <div id="leaves"></div>
+    <nav id="turns" aria-label="Turn pages"></nav>
+  </div>
+  <span id="page-announcement" role="status"></span>
+</main>
+<footer>
+  <button id="credits" class="text-link">Credits</button>
+  <a class="text-link" href="https://github.com/stamp-red" target="_blank" rel="noopener">GitHub <svg><use href="#i-out"/></svg></a>
+</footer>
+<dialog id="search" aria-labelledby="search-title">
+  <div class="modal-caption">
+    <h2 id="search-title">Search papers</h2><button class="icon-btn exit" aria-label="Close search"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <div class="query-box"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Title or result number" autocomplete="off" aria-label="Search all papers and results" autofocus></div>
+  <p class="search-info" role="status"></p>
+  <div class="matches"></div>
+</dialog>
+<dialog id="note" aria-labelledby="note-title">
+  <div class="modal-caption"><h2 id="note-title"></h2><button class="icon-btn exit" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div id="note-copy"></div>
+</dialog>
+
+<script src="catalog.js"></script>
+<script src="reader.js"></script>
+<script src="book.js"></script>
+<script src="site.js"></script>
+<script src="plates.js"></script>
+<script src="owl.js"></script>
+<script src="flight.js"></script>
+<script src="motion.js"></script>
+<script src="music.js"></script>
+<script src="glass.js"></script>
+<script src="swarm.js"></script>
+</body>
+</html>
