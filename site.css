@@ -59,7 +59,7 @@ svg:not(.glyphs):not(.research-diagram){width:20px;height:20px;display:inline-bl
 .mast-inner{width:min(100%,var(--measure));margin:auto;padding:0 var(--gutter);height:var(--header);display:flex;align-items:center;justify-content:space-between;gap:20px}
 .brand{display:inline-flex;align-items:center;gap:12px;font:29px/1 var(--serif);letter-spacing:.07em;white-space:nowrap;min-height:44px}
 .brand-mark{position:relative;display:inline-block;width:38px;height:38px;flex:none;overflow:hidden;background:#121212;border:1px solid #2b2b2a}
-.brand-mark img{position:absolute;width:165%;height:165%;max-width:none;left:50%;top:50%;transform:translate(-50%,-50%)}
+.brand-mark img{position:absolute;width:100%;height:100%;object-fit:contain;left:50%;top:50%;transform:translate(-50%,-50%)}
 #sections,#menu-links,#menu{display:flex;align-items:center}
 #sections{gap:clamp(6px,1vw,18px);font-size:14px}
 #menu{position:relative}
@@ -88,10 +88,13 @@ svg:not(.glyphs):not(.research-diagram){width:20px;height:20px;display:inline-bl
 #cover .choices{margin-top:31px}
 .hero-notes{display:flex;gap:14px 27px;flex-wrap:wrap;margin-top:clamp(26px,4vw,47px);padding-top:19px;border-top:1px solid var(--line);color:var(--muted);font:12px/1.6 var(--mono)}
 .hero-notes span strong{font-weight:400;color:var(--ink);font-size:16px;margin-right:4px}
-.hero-emblem,.project-emblem{align-self:center;border:1px solid var(--line);margin:0;background:#111}
-.hero-emblem img,.project-emblem img{width:100%;height:auto;display:block;aspect-ratio:1;object-fit:contain}
-.hero-emblem figcaption,.project-emblem figcaption{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 18px;border-top:1px solid var(--line);background:var(--bg);color:var(--muted);font:12px/1.5 var(--mono)}
-.hero-emblem figcaption span:first-child{color:var(--ink);letter-spacing:.12em}
+/* Preserve the approved slice proportions for both GIFs and stills. */
+.continuous-artwork{align-self:center;min-width:0;margin:0;background:#000}
+.artwork-row{display:grid;grid-template-columns:var(--columns)}
+.artwork-row a{position:relative;min-width:0}
+.artwork-row a:focus-visible{z-index:1;outline-offset:-3px}
+.artwork-row picture{position:absolute;inset:0;display:block}
+.artwork-row img{display:block;width:100%;height:100%}
 .section-heading{position:relative}
 .section-heading h2{margin:17px 0 18px}
 .section-heading p:not(.eyebrow){max-width:56ch;font-size:16px;color:var(--muted)}
@@ -202,7 +205,6 @@ body.reading footer{display:none}
   #cover .choices{margin-top:23px}
   .hero-notes{margin-top:29px}
   .hero-emblem{max-width:380px;width:100%;justify-self:center}
-  .hero-emblem figcaption{padding:11px 13px}
   .section-heading h2{margin:12px 0 13px}
   #papers .section-heading{margin-bottom:24px}
   .publication-layout,#philosophy,#project,#people{grid-template-columns:1fr;gap:24px}
