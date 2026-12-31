@@ -13,98 +13,41 @@ let moving=!pref.matches, detail=null,folio=-1
 const search=$('search'),note=$('note')
 pref.addEventListener('change',()=>{moving=!pref.matches})
 
-// Keep the formal titles and the full examples in the research catalogue.
-const samples=[
-  'Two logs count one mark each. Only one loses its mark when the oldest entry drops out.',
-  'Delete one letter from AAC and ABC to get AC. Which A did you keep?',
-  'A link expires on day 90. How many saved copies remain?',
-  'Two rules agree on five sites. Only one grants access to a sixth.',
-  'Separate totals hide which ratings changed together.',
-  'Two headings look random on their own. Together, they reveal a pattern.'
-]
 const mast=$('mast')
 const menu=$('menu'),trigger=$('menu-trigger'),links=$('menu-links')
 const options=all('#menu-links a')
-let opened=false,split=null
-links.inert=true
-// The four liquid reflections and their faces share a single playhead.
-// Change direction at the current frame, including during a second reversal.
-function settled(){
-  if(split)for(const a of split)a.onfinish=null
-  split=null
-  menu.classList.remove('flowing')
-}
-function flow(next){
-  if(!moving||document.hidden||!menu.getAnimations){settled();return}
-  const fresh=!split
-  if(fresh){
-    menu.classList.add('flowing')
-    split=menu.getAnimations({subtree:true}).filter(a=>
-      a.animationName && a.effect.target!==trigger.firstElementChild)
-    if(!split.length){settled();return}
-  }
-  const clock=split[0],end=clock.effect.getTiming().duration
-  const position=fresh?(next?0:end):clock.currentTime
-  if(next?position>=end:position<=0){settled();return}
-  for(const a of split){
-    a.currentTime=position
-    a.playbackRate=next?1:-1.48
-    a.play()
-  }
-  clock.onfinish=()=>{
-    if(split?.[0]===clock&&clock.playState==='finished'&&opened===next)settled()
-  }
-}
-pref.addEventListener('change',settled)
+const compact=matchMedia('(max-width: 760px)')
+let opened=false
 function showMenu(next,returnFocus=false){
-  if(opened===next)return
-  opened=next
-  menu.classList.toggle('unfurl',next)
-  trigger.setAttribute('aria-expanded',String(next))
-  trigger.firstElementChild.textContent=next?'Done':'Menu'
-  links.inert=!next
-  flow(next)
-  if(returnFocus)trigger.focus({preventScroll:true})
+  opened=compact.matches&&next
+  menu.classList.toggle('unfurl',opened)
+  trigger.setAttribute('aria-expanded',String(opened))
+  trigger.firstElementChild.textContent=opened?'Close':'Menu'
+  links.inert=compact.matches&&!opened
+  if(returnFocus&&compact.matches)trigger.focus({preventScroll:true})
 }
+showMenu(false)
+compact.addEventListener('change',()=>showMenu(false))
 trigger.onclick=()=>showMenu(!opened)
 menu.addEventListener('keydown',e=>{
   const index=options.indexOf(document.activeElement)
   if(e.key==='Escape'&&opened){
-    e.preventDefault()
-    e.stopPropagation()
-    showMenu(false,true)
+    e.preventDefault();e.stopPropagation();showMenu(false,true)
   }else if(['ArrowDown','ArrowUp','ArrowRight','ArrowLeft'].includes(e.key)){
-    e.preventDefault()
-    e.stopPropagation()
+    e.preventDefault();e.stopPropagation()
     const step=['ArrowDown','ArrowRight'].includes(e.key)?1:-1
     showMenu(true)
-    options[(index<0?(step>0?0:2):(index+step+3)%3)].focus({preventScroll:true})
+    const n=options.length
+    options[index<0?(step>0?0:n-1):(index+step+n)%n].focus({preventScroll:true})
   }
 })
 addEventListener('pointerdown',e=>{if(opened&&!menu.contains(e.target))showMenu(false)},{passive:true})
 menu.addEventListener('focusout',e=>{if(!menu.contains(e.relatedTarget))showMenu(false)})
-addEventListener('scroll',()=>{if(opened)showMenu(false)},{passive:true})
-document.addEventListener('visibilitychange',()=>{if(document.hidden){showMenu(false);settled()}})
-
-// At the center of the eclipse, hide the mast. The top edge,
-// a tap on the scene, or keyboard focus brings back the global controls.
-let controlsTimer
-function revealControls(e){
-  if(!document.body.classList.contains('eclipse-only'))return
-  if(e.type==='pointermove'&&(e.pointerType!=='mouse'||e.clientY>mast.offsetHeight+16))return
-  mast.classList.add('requested')
-  clearTimeout(controlsTimer)
-  controlsTimer=setTimeout(()=>mast.classList.remove('requested'),2200)
-}
-for(const type of ['pointermove','pointerdown'])addEventListener(type,revealControls,{passive:true})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)showMenu(false)})
 let current=null
 function active(){
-  mast.classList.toggle('ground',!!detail||folio>=0||scrollY>24)
   let here=folio>=0?'research':detail?'papers':sections.filter(el=>el.getBoundingClientRect().top<innerHeight*.47).at(-1)?.id
   if(scrollY+innerHeight>=root.scrollHeight-2&&!detail&&folio<0)here='people'
-  const alone=here==='philosophy'&&Math.abs($('philosophy').getBoundingClientRect().top)<=innerHeight*.24
-  document.body.classList.toggle('eclipse-only',alone)
-  if(!alone)mast.classList.remove('requested')
   if(current===here)return
   current=here
   for(const a of all('#sections a')){
@@ -114,7 +57,7 @@ function active(){
 }
 addEventListener('scroll',active,{passive:true})
 addEventListener('resize',active)
-// One stable selection. A passing pointer only tilts the cover.
+// One stable paper selection, with explicit read, proof and chapter actions.
 const volumes=all('.spine')
 let lastTap=null, revealTimer
 $('contents').setAttribute('role','tablist')
@@ -126,9 +69,13 @@ function choose(p){
   }
   const panel=$('selection')
   panel.setAttribute('aria-labelledby','vol-'+p.id)
-  panel.innerHTML=`<div class="blurb" aria-live="polite"><h3>${esc(p.title)}</h3></div>
+  panel.innerHTML=`<p class="eyebrow">Paper ${p.id} · ${esc(p.topic)}</p>
+    <div class="blurb" aria-live="polite"><h3>${esc(p.title)}</h3><p>${esc(p.question)}</p></div>
+    ${window.stampDiagram(p.id)}
     <div class="pair">${ref(p,null,false,'Read paper '+svg('arrow'),'primary','Read Paper '+p.id)}
-      <a class="proofs text-link" href="#paper/${p.id}">Proofs ${svg('arrow')}</a></div>`
+      <a class="proofs text-link" href="#paper/${p.id}">Proof index ${svg('arrow')}</a>
+      <a class="text-link" href="#research/${p.id}">Chapter guide</a></div>
+    <p class="panel-meta">${p.pages} PDF pages · ${p.results.length} indexed results · Internal audit</p>`
   if(moving&&!$('home').hidden)one('.blurb').animate([{opacity:.3,transform:'translateY(5px)'},{}],{duration:290})
 }
 for(const [i,el] of volumes.entries()){
@@ -170,39 +117,14 @@ for(const [i,el] of volumes.entries()){
   el.onkeydown=e=>{
     if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();openVolume();return}
     if(e.key===' '){e.preventDefault();choose(p);return}
-    const col=matchMedia('(max-width:760px),(max-width:1050px) and (orientation:portrait)').matches?3:6
-    const k={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:5,...(col===3?{ArrowDown:i+col,ArrowUp:i-col}:{})}[e.key]
+    const k={ArrowRight:i+1,ArrowLeft:i-1,ArrowDown:i+1,ArrowUp:i-1,Home:0,End:volumes.length-1}[e.key]
     if(k==null)return
     e.preventDefault()
-    const j=(k+6)%6
+    const j=(k+volumes.length)%volumes.length
     volumes[j].focus();choose(papers[j])
   }
 }
 choose(papers[0])
-// Keep the films alive only in view. Reduced motion uses the still exposures.
-for(const film of all('video[data-scene]')){
-  let visible=false
-  film.muted=true
-  function sync(){
-    if(!moving||!visible||document.hidden||one('dialog[open]')){
-      film.pause()
-      if(!moving&&film.hasAttribute('src')){film.removeAttribute('src');film.load()}
-      return
-    }
-    if(!film.hasAttribute('src'))film.src=asset(film.dataset.scene)
-    if(film.paused)film.play().catch(()=>{})
-  }
-  new IntersectionObserver(entries=>{
-    const entry=entries.at(-1)
-    if(!entry.isIntersecting)visible=false
-    else visible=entry.intersectionRatio>=.22
-    sync()
-  },{threshold:[0,.22]}).observe(film)
-  pref.addEventListener('change',sync)
-  document.addEventListener('visibilitychange',sync)
-  new MutationObserver(sync).observe(document.body,{subtree:true,attributeFilter:['open']})
-}
-
 const normalize = value=>value.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}.]+/gu,' ').trim()
 function tokens(value){
   const q={paper:'',chapter:'',number:'',words:[],active:!!value.trim()}
@@ -251,6 +173,7 @@ function showSearch(){
   if(!search.open)search.showModal()
   $('q').focus();$('q').select();searchAll()
 }
+$('search-open').onclick=showSearch
 $('q').oninput=searchAll
 $('q').onkeydown=e=>{
   if(e.key==='Escape'){e.preventDefault();search.close();return}
@@ -324,19 +247,26 @@ function paperView(p){
   const next=papers[(papers.indexOf(p)+1)%papers.length]
   const h=p.results.find(r=>r.number===p.highlight)
   const paper=$('paper')
-  paper.innerHTML=`<h1 title="${esc(p.title)}&#10;${esc(samples[papers.indexOf(p)])}">Proof index &nbsp; <span>Paper ${p.id} &nbsp; ${esc(p.topic)}</span></h1>
-    <label class="proof-filter">Find <input type="search" id="local-query" placeholder="Title or number" aria-label="Filter this paper by chapter, number or title"></label>
+  paper.innerHTML=`<header class="proof-head">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="#papers">Research papers</a><span>/ Paper ${p.id}</span></nav>
+      <p class="eyebrow"><span class="section-no">${p.id}</span> Proof index · ${esc(p.topic)}</p>
+      <h1>${esc(p.title)}</h1><p>${esc(p.question)}</p>
+      <nav class="proof-actions" aria-label="Original documents">
+        ${ref(p,null,false,'Read paper '+svg('arrow'),'primary','Read paper '+p.id+' — '+p.title)}
+        ${ref(p,null,true,'Full audit '+svg('out'),'text-link').replace('<a ','<a id="full-audit" ')}
+        ${ref(p,h,false,'Featured '+h.kind+' '+h.number,'text-link')}
+      </nav>
+    </header>
+    <label class="proof-filter"><svg aria-hidden="true"><use href="#i-search"/></svg>Find <input type="search" id="local-query" placeholder="Title or result number" aria-label="Filter this paper by chapter, number or title"></label>
+    <div class="proof-count"><span>AI-assisted review draft</span><span id="total" role="status"></span></div>
     <section id="results" aria-label="Index of results"></section>
-    <nav aria-label="Paper navigation">
-      ${ref(p,null,false,'Read paper','','Read paper '+p.id+' — '+p.title)}
-      ${ref(p,null,true,'Full audit').replace('<a ','<a id="full-audit" ')}
-      ${ref(p,h,false,'Featured '+h.kind+' '+h.number,'figure-link')}
-      <a href="#paper/${next.id}">Next paper &nbsp; ${next.id}</a>
-      <a href="#papers">All papers</a>
+    <nav class="paper-nav" aria-label="Paper navigation">
+      <a class="text-link" href="#paper/${next.id}">Next paper · ${next.id} ${svg('arrow')}</a>
+      <a class="text-link" href="#research/${p.id}">Chapter guide</a>
+      <a class="text-link" href="#papers">All papers</a>
     </nav>
-    <div class="proof-count"><span>AI-assisted draft</span><span id="total" role="status"></span></div>
-    <div class="proof-hint">Select with arrow keys<br>Press enter to open</div>
-    <div class="proof-hint touch">Tap a chapter to expand<br>Tap a result to read</div>`
+    <p class="proof-hint">Arrow keys select a result. Enter opens it.</p>
+    <p class="proof-hint touch">Tap a chapter to expand. Tap a result to read.</p>`
   list()
   $('local-query').oninput=()=>{list();remember()}
   paper.onpointermove=e=>{
@@ -352,12 +282,12 @@ function showNote(title,html){
   note.showModal();note.scrollTop=0
 }
 $('credits').onclick=()=>showNote('Credits',`<p>STAMP by Mani Marami Milani and PingPlus.</p>
-<p>Moth — <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Satin_White_Moth_%28Palpita_flegia%29_%2823380162336%29.jpg">Christopher Johnson</a>, Insects Unlocked, UT Austin (CC0).</p>
+<p>Gecko and fox emblems — owner-approved STAMP and MAPP marks. Mathematical figures are original schematics based on the published examples.</p><p>Earlier edition artwork (archived) — Moth — <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Satin_White_Moth_%28Palpita_flegia%29_%2823380162336%29.jpg">Christopher Johnson</a>, Insects Unlocked, UT Austin (CC0).</p>
 <p>Owl — <a href="https://commons.wikimedia.org/wiki/File:Tyto_alba_close_up.jpg">Stevie B</a>, cropped and printed in monochrome. <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</p>
 <p>Raven — <a href="https://commons.wikimedia.org/wiki/File:Ravaged_Raven_in_Flight.jpg">Jessie Eastland</a>. Original and adapted negative under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
 <p>Public domain — <a href="https://commons.wikimedia.org/wiki/File:1919_eclipse_positive.jpg">Sobral eclipse</a> and Michelangelo’s <a href="https://commons.wikimedia.org/wiki/File:Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg">Creation of Adam</a>.</p>
 <p>Sound — <em>Afterimage</em> and <em>Cistern</em>, original music and cave ambience made with Sound. Paper and switch sounds edited from original Sound recordings.</p>
-<p>Latin Modern Roman, Unscii 8 Thin, Instrument Serif, DM Sans, DM Mono and Mozilla PDF.js.</p>`)
+<p>Instrument Serif, DM Sans, DM Mono and Mozilla PDF.js. The earlier edition also used Latin Modern Roman and Unscii 8 Thin.</p>`)
 for(const dlg of [note,search]){
   dlg.querySelector('.exit').onclick=()=>dlg.close()
   dlg.onclick=e=>{
@@ -436,10 +366,10 @@ function route(hash,animate=false,restore=false){
   }
   const el=inBook?$('research'):p?$('paper'):sectionEl
   el.tabIndex=-1;el.focus({preventScroll:true})
-  const dest=(restore&&Number.isFinite(history.state?.y))?history.state.y:((p||inBook)?0:sectionEl.offsetTop-(sectionEl.id!=="papers"&&sectionEl.offsetHeight<innerHeight?Math.min($('mast').offsetHeight,(innerHeight-sectionEl.offsetHeight)/2):0))
+  const dest=(restore&&Number.isFinite(history.state?.y))?history.state.y:((p||inBook||sectionEl.id==='cover')?0:sectionEl.offsetTop-mast.offsetHeight-12)
   travelTo(dest,animate&&moving&&!p&&!previous&&!inBook&&last<0)
   if(moving&&!turning&&(p!==previous||last!==folio)&&(previous||animate||p||inBook)){
-    el.animate([{opacity:.16,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:390,easing:'cubic-bezier(.22,.75,.2,1)'})
+    el.animate([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,.65,.25,1)'})
   }
   active()
 }

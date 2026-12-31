@@ -4,7 +4,7 @@
 'use strict'
 const toggle=document.getElementById('music'),status=document.getElementById('sound-status')
 const Engine=window.AudioContext||window.webkitAudioContext
-let bus,master,ambience,loading,standby,loaded=false,enabled=true,away=false,playing=false
+let bus,master,ambience,loading,standby,loaded=false,enabled=false,away=false,playing=false
 const sources=[]
 const wanted=()=>enabled&&!document.hidden&&!away
 const controls=()=>document.querySelectorAll('#music,[data-sound]')
