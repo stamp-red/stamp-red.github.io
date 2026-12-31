@@ -2,11 +2,11 @@ html:has(dialog.pdf-reader[open]) { overflow:hidden }
 dialog.pdf-reader {
   position:fixed; inset:0; margin:0; padding:0; box-sizing:border-box;
   width:100%; max-width:100%; height:100vh; height:100dvh; max-height:100%;
-  color:var(--ink); background:#000; border:0; border-radius:0;
+  color:var(--ink); background:var(--bg); border:0; border-radius:0;
   overflow:hidden; font:14px/1.4 var(--controls); text-align:left;
   letter-spacing:normal; text-transform:none; color-scheme:dark;
 }
-dialog.pdf-reader::backdrop { background:#000 }
+dialog.pdf-reader::backdrop { background:var(--bg) }
 dialog.pdf-reader[open] { display:flex; flex-direction:column }
 .pdf-reader * { box-sizing:border-box }
 .pdf-reader .pdf-tools {
@@ -26,13 +26,13 @@ dialog.pdf-reader[open] { display:flex; flex-direction:column }
 .pdf-actions { grid-area:actions; justify-self:end }
 .pdf-reader .pdf-key {
   display:inline-grid; place-items:center; color:var(--body,var(--ink)); background:transparent;
-  padding:0; cursor:pointer; min-width:44px; height:44px; border:none; border-radius:50%;
+  padding:0; cursor:pointer; min-width:44px; height:44px; border:1px solid transparent; border-radius:0;
   font:inherit; letter-spacing:inherit; text-transform:none; text-decoration:none;
   transition:background-color 180ms,color 180ms;
 }
 .pdf-reader .pdf-key svg { width:18px; height:18px }
 .pdf-reader .pdf-key:disabled { color:var(--muted); opacity:.36; cursor:default }
-.pdf-reader :is(.pdf-key:enabled,a.pdf-key):hover { color:#fff; background:var(--panel) }
+.pdf-reader :is(.pdf-key:enabled,a.pdf-key):hover { color:var(--ink); background:var(--panel); border-color:var(--line) }
 #pdf-switch {
   grid-area:toggle; margin-left:22px; margin-right:12px; color:var(--ink);
   border-radius:0; font-size:14px; position:relative;
@@ -53,13 +53,13 @@ dialog.pdf-reader[open] { display:flex; flex-direction:column }
 #pdf-total,#pdf-page { font:14px var(--controls); font-variant-numeric:tabular-nums }
 #pdf-page {
   width:34px; height:34px; text-align:center; padding:0; background:transparent;
-  color:var(--ink); border:1px solid var(--line); border-radius:5px;
+  color:var(--ink); border:1px solid var(--control-line); border-radius:0;
 }
 #pdf-total { color:var(--muted); white-space:nowrap; margin-left:8px }
 #pdf-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 #pdf-body {
   position:relative; flex:1; width:100%; min-height:0; overflow:auto; overflow-anchor:none;
-  overscroll-behavior:contain; background:#000; scroll-behavior:auto;
+  overscroll-behavior:contain; background:#121212; scroll-behavior:auto;
   scrollbar-gutter:stable; scrollbar-color:#555 #000;
 }
 #pdf-body:focus-visible { outline:1px solid var(--muted); outline-offset:-1px }
@@ -81,10 +81,10 @@ dialog.pdf-reader[open] { display:flex; flex-direction:column }
   transform:rotate(var(--rotate,0deg)) scaleX(var(--scale-x,1)) scale(calc(1 / var(--min-font-size)));
 }
 .pdf-text ::selection { background:#aebdce66; color:transparent }
-.pdf-text span.pdf-target { background:#ffffff24; box-shadow:0 0 0 .18em #ffffff24 }
+.pdf-text span.pdf-target { background:#ec392540; box-shadow:0 0 0 .18em #ec392540 }
 .pdf-text span.pdf-target::before {
   content:''; position:absolute; top:-.12em; bottom:-.12em; left:-1.05em;
-  width:max(2px,.09em); background:var(--ink);
+  width:max(2px,.09em); background:var(--accent);
 }
 @media (max-width:920px) {
   .pdf-reader .pdf-tools {

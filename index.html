@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#000000">
-<meta name="description" content="STAMP is an independent security research group. Read the six papers behind MAPP and examine the proof audit for each result.">
+<meta name="theme-color" content="#151515">
+<meta name="description" content="STAMP is an independent security research group. Read six papers behind MAPP and examine their internal proof audits.">
 <title>STAMP — Mathematics and security</title>
-<link rel="icon" href="art/moth.png">
+<link rel="icon" href="art/stamp-gecko.png" type="image/png">
 <script>
 document.documentElement.classList.add('js')
 window.asset = path => path
@@ -14,148 +14,136 @@ window.asset = path => path
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="reader.css">
 <link rel="stylesheet" href="edition.css">
-<link rel="stylesheet" href="scenes.css">
-<link rel="stylesheet" href="service.css">
 <link rel="stylesheet" href="proofs.css">
+<link rel="stylesheet" href="service.css">
 <link rel="stylesheet" href="incidents.css">
 </head>
 <body>
 <svg width="0" height="0" class="glyphs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.2" cy="10.2" r="6.65"/><path d="m15.3 15.3 5.3 5.3"/></symbol>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
 <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
 
-<defs>
-  <filter id="glass-join" x="-20%" y="-70%" width="140%" height="240%" color-interpolation-filters="sRGB">
-    <feGaussianBlur stdDeviation="6"/>
-    <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -8"/>
-  </filter>
-</defs>
+
 </svg>
 <a class="skip" href="#papers">Skip to the papers</a>
 <header id="mast">
-  <nav aria-label="Sections" id="sections">
-    <div id="menu">
-      <button type="button" id="menu-trigger" aria-expanded="false" aria-controls="menu-links"><span>Menu</span></button>
-      <div id="menu-links">
-        <a href="#papers"><span>Papers</span></a>
-        <a href="#project"><span>MAPP</span></a>
-        <a href="#people"><span>About</span></a>
-      </div>
-      <div class="meniscus" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    </div>
-    <button id="music" type="button" aria-label="Ambient sound" title="Mute ambient sound" aria-pressed="true">
-      <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    </button>
-    <span id="sound-status" role="status"></span>
-  </nav>
-</header>
-<main id="home">
-  <section id="cover" aria-labelledby="title">
-    <canvas id="flight" aria-hidden="true"></canvas>
-    <div class="introduction">
-      <h1 id="title">STAMP</h1>
-      <p>We’re a security research group. We build open‑source tools you can inspect, change, and share.</p>
-      <nav class="choices" aria-label="Explore STAMP">
-        <a class="primary" href="#papers">Explore papers</a>
-        <button type="button" id="test-open" aria-haspopup="dialog" aria-controls="service">Test menu</button>
-      </nav>
-    </div>
-  </section>
-  <section id="papers" aria-labelledby="papers-head">
-    <div class="index">
-      <div class="shelf-head"><h2 id="papers-head">Research papers</h2></div>
-      <nav id="contents" aria-label="Choose a paper">
-        <a class="spine" id="vol-I" data-paper="I" href="papers/STAMP-I-Log-Retention.pdf" aria-label="Paper I. How Much of a Log Must a Counter Remember?">
-          <span class="binding"><span class="roman">I</span><canvas class="plate" width="400" height="450" aria-hidden="true"></canvas><span class="imprint">STAMP</span><i class="glance" aria-hidden="true"></i></span>
-          <span class="topic">Log retention</span>
-        </a>
-        <a class="spine" id="vol-II" data-paper="II" href="papers/STAMP-II-Text-Comparison.pdf" aria-label="Paper II. Which Matches Survive a Change of Alignment?">
-          <span class="binding"><span class="roman">II</span><canvas class="plate" width="400" height="450" aria-hidden="true"></canvas><span class="imprint">STAMP</span><i class="glance" aria-hidden="true"></i></span>
-          <span class="topic">Text comparison</span>
-        </a>
-        <a class="spine" id="vol-III" data-paper="III" href="papers/STAMP-III-Link-Expiry.pdf" aria-label="Paper III. What Survives Link Expiry?">
-          <span class="binding"><span class="roman">III</span><canvas class="plate" width="400" height="450" aria-hidden="true"></canvas><span class="imprint">STAMP</span><i class="glance" aria-hidden="true"></i></span>
-          <span class="topic">Link expiry</span>
-        </a>
-        <a class="spine" id="vol-IV" data-paper="IV" href="papers/STAMP-IV-Site-Permissions.pdf" aria-label="Paper IV. Exact Site Permissions in Burp Suite DAST">
-          <span class="binding"><span class="roman">IV</span><canvas class="plate" width="400" height="450" aria-hidden="true"></canvas><span class="imprint">STAMP</span><i class="glance" aria-hidden="true"></i></span>
-          <span class="topic">Site permissions</span>
-        </a>
-        <a class="spine" id="vol-V" data-paper="V" href="papers/STAMP-V-Report-Changes.pdf" aria-label="Paper V. What Changed Between Two Security Reports?">
-          <span class="binding"><span class="roman">V</span><canvas class="plate" width="400" height="450" aria-hidden="true"></canvas><span class="imprint">STAMP</span><i class="glance" aria-hidden="true"></i></span>
-          <span class="topic">Report changes</span>
-        </a>
-        <a class="spine" id="vol-VI" data-paper="VI" href="papers/STAMP-VI-Project-Isolation.pdf" aria-label="Paper VI. What Does Project Isolation Guarantee?">
-          <span class="binding"><span class="roman">VI</span><canvas class="plate" width="400" height="450" aria-hidden="true"></canvas><span class="imprint">STAMP</span><i class="glance" aria-hidden="true"></i></span>
-          <span class="topic">Project isolation</span>
-        </a>
-      </nav>
-      <div id="selection" role="tabpanel" tabindex="0"></div>
-      <noscript>AI-assisted review drafts with internal audits. Choose a paper to open the original PDF.</noscript>
-    </div>
-  </section>
-  <section id="philosophy" aria-label="Eclipse and open source">
-    <div class="eclipse"><video aria-hidden="true" loop muted playsinline preload="none" poster="art/eclipse.webp" data-scene="art/eclipse.webm" width="1152" height="432"></video></div>
-    <div id="exposures">
-      <div class="incident-strip" aria-hidden="true">
-        <div class="incident-track">
-          <div class="incident-set">
-            <a href="https://www.microsoft.com/en-us/msrc/blog/2024/01/microsoft-actions-following-attack-by-nation-state-actor-midnight-blizzard" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/microsoft.webp" alt="Microsoft" decoding="async" fetchpriority="low"></a>
-            <a href="https://about.fb.com/news/2018/10/update-on-security-issue/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/facebook.webp" alt="Facebook" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.samsung.com/us/support/securityresponsecenter/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/samsung.webp" alt="Samsung" decoding="async" fetchpriority="low"></a>
-            <a href="https://blog.playstation.com/2011/04/26/update-on-playstation-network-and-qriocity/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/sony.webp" alt="Sony" decoding="async" fetchpriority="low"></a>
-            <a href="https://blog.adobe.com/en/publish/2013/10/03/important-customer-security-announcement" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/adobe.webp" alt="Adobe" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.canva.com/help/incident-may24/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/canva.webp" alt="Canva" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.hackerone.com/security-updates/klue-2026-06" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/hackerone.webp" alt="HackerOne" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.sec.gov/Archives/edgar/data/1283699/000119312523010949/d641142d8k.htm" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/tmobile.webp" alt="T-Mobile" decoding="async" fetchpriority="low"></a>
-            <a href="https://investors.ebayinc.com/investor-news/press-release-details/2014/EBay-Inc-ToAsk-eBay-Users-To-Change-Passwords/default.aspx" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/ebay.webp" alt="eBay" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.ftc.gov/news-events/news/press-releases/2024/10/ftc-takes-action-against-marriott-starwood-over-multiple-data-breaches" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/marriott.webp" alt="Marriott" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.capitalone.com/about/newsroom/capital-one-announces-data-security-incident/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/capitalone.webp" alt="Capital One" decoding="async" fetchpriority="low"></a>
-            <a href="https://corporate.target.com/press/release/2014/01/target-provides-update-on-data-breach-and-financial-performance" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/target.webp" alt="Target" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.fox-it.com/be/research/lessons-learned-from-a-man-in-the-middle-attack/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/foxit.webp" alt="Fox-IT" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.cnmv.es/webservices/verdocumento/ver?e=FEhdNGQ3ovHQYDKyEstTGqfqoTZheLsWaW8eg8EG1exQSRh0dt1K2vXNhAR3mLSV" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/britishairways.webp" alt="British Airways" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.linkedin.com/help/linkedin/answer/a1338522/notice-of-data-breach-may-2016?lang=en" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/linkedin.webp" alt="LinkedIn" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.sec.gov/newsroom/press-releases/2018-71" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/yahoo.webp" alt="Yahoo" decoding="async" fetchpriority="low"></a>
-            <a href="https://discord.com/press-releases/update-on-security-incident-involving-third-party-customer-service" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/discord.webp" alt="Discord" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.rapid7.com/blog/post/2021/05/13/rapid7s-response-to-codecov-incident/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/rapid7.webp" alt="Rapid7" decoding="async" fetchpriority="low"></a>
-            <a href="https://blog.dropbox.com/topics/company/resetting-passwords-to-keep-your-files-safe" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/dropbox.webp" alt="Dropbox" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.sec.gov/Archives/edgar/data/732717/000073271724000046/t-20240506.htm" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/att.webp" alt="AT&amp;T" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.ftc.gov/news-events/news/press-releases/2019/07/equifax-pay-575-million-part-settlement-ftc-cfpb-states-related-2017-data-breach" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/equifax.webp" alt="Equifax" decoding="async" fetchpriority="low"></a>
-            <a href="https://oag.ca.gov/system/files/California%20Individual%20Notification%20Template.pdf#page=1" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/paypal.webp" alt="PayPal" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.theguardian.com/business/2017/sep/25/deloitte-hit-by-cyber-attack-revealing-clients-secret-emails" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/deloitte.webp" alt="Deloitte" decoding="async" fetchpriority="low"></a>
-            <a href="https://www.justice.gov/usao-ndca/pr/uber-enters-non-prosecution-agreement" target="_blank" rel="noopener noreferrer" tabindex="-1"><img width="627" height="268" src="art/uber.webp" alt="Uber" decoding="async" fetchpriority="low"></a>
-          </div>
+  <div class="mast-inner">
+    <a class="brand" href="#cover" aria-label="STAMP home"><span class="brand-mark"><img src="art/stamp-gecko.png" alt="" width="1254" height="1254"></span><span>STAMP</span></a>
+    <nav aria-label="Sections" id="sections">
+      <div id="menu">
+        <button type="button" id="menu-trigger" aria-expanded="false" aria-controls="menu-links"><span>Menu</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div id="menu-links">
+          <a href="#papers"><span>Papers</span></a>
+          <a href="#research"><span>Research</span></a>
+          <a href="#project"><span>MAPP</span></a>
+          <a href="#people"><span>About</span></a>
         </div>
       </div>
-      <div class="incident-controls">
-        <button type="button" id="incident-open" aria-controls="incidents" aria-haspopup="dialog">Exposure reports</button>
+      <button id="search-open" class="nav-tool" type="button" aria-label="Search papers" title="Search papers (/)"><svg aria-hidden="true"><use href="#i-search"/></svg><span>Search</span></button>
+      <button id="music" class="nav-tool" type="button" aria-label="Ambient sound" title="Play ambient sound" aria-pressed="false">
+        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sound-label">Sound</span>
+      </button>
+      <span id="sound-status" role="status"></span>
+    </nav>
+  </div>
+</header>
+<main id="home">
+  <section id="cover" class="container" aria-labelledby="title">
+    <div class="introduction">
+      <p class="eyebrow"><span class="index-dot"></span> Independent security research</p>
+      <h1 id="title">Mathematics<br><em>and security.</em></h1>
+      <p class="hero-text">STAMP builds open-source tools you can inspect, change, and share. Our work connects mathematical reasoning with practical software.</p>
+      <nav class="choices" aria-label="Explore STAMP">
+        <a class="primary" href="#papers">Explore papers <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="text-link" href="#project">MAPP project <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </nav>
+      <div class="hero-notes">
+        <span><strong>06</strong> research papers</span><span><strong>373</strong> indexed results</span><span>Open-source development</span>
       </div>
-      <p class="ownership">We’re tired of taking a vendor’s word for where our data goes. When you own the code, you can inspect it, run it locally, and decide what leaves your machine. With open source, a fix you write today can protect people you’ll never meet.</p>
+    </div>
+    <figure class="hero-emblem">
+      <img src="art/stamp-gecko.png" width="1254" height="1254" alt="STAMP gecko emblem">
+      <figcaption><span>STAMP</span><span>Independent research</span></figcaption>
+    </figure>
+  </section>
+  <section id="papers" class="section-rule container" aria-labelledby="papers-head">
+    <div class="section-heading">
+      <p class="eyebrow"><span class="section-no">01</span> Publications</p>
+      <h2 id="papers-head">Research papers</h2>
+      <p>Six mathematical questions behind MAPP. AI-assisted review drafts with accompanying internal proof audits.</p>
+      <a class="text-link overview-link" href="#research">Illustrated research guide <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="publication-layout">
+      <nav id="contents" aria-label="Choose a paper">
+          <a class="spine" id="vol-I" data-paper="I" href="papers/STAMP-I-Log-Retention.pdf" aria-label="Paper I. How Much of a Log Must a Counter Remember?">
+            <span class="roman" aria-hidden="true">I</span>
+            <span class="publication-title"><span class="topic">Log retention</span><span>How Much of a Log Must a Counter Remember?</span></span>
+            <svg class="paper-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="spine" id="vol-II" data-paper="II" href="papers/STAMP-II-Text-Comparison.pdf" aria-label="Paper II. Which Matches Survive a Change of Alignment?">
+            <span class="roman" aria-hidden="true">II</span>
+            <span class="publication-title"><span class="topic">Text comparison</span><span>Which Matches Survive a Change of Alignment?</span></span>
+            <svg class="paper-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="spine" id="vol-III" data-paper="III" href="papers/STAMP-III-Link-Expiry.pdf" aria-label="Paper III. What Survives Link Expiry?">
+            <span class="roman" aria-hidden="true">III</span>
+            <span class="publication-title"><span class="topic">Link expiry</span><span>What Survives Link Expiry?</span></span>
+            <svg class="paper-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="spine" id="vol-IV" data-paper="IV" href="papers/STAMP-IV-Site-Permissions.pdf" aria-label="Paper IV. Exact Site Permissions in Burp Suite DAST">
+            <span class="roman" aria-hidden="true">IV</span>
+            <span class="publication-title"><span class="topic">Site permissions</span><span>Exact Site Permissions in Burp Suite DAST</span></span>
+            <svg class="paper-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="spine" id="vol-V" data-paper="V" href="papers/STAMP-V-Report-Changes.pdf" aria-label="Paper V. What Changed Between Two Security Reports?">
+            <span class="roman" aria-hidden="true">V</span>
+            <span class="publication-title"><span class="topic">Report changes</span><span>What Changed Between Two Security Reports?</span></span>
+            <svg class="paper-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="spine" id="vol-VI" data-paper="VI" href="papers/STAMP-VI-Project-Isolation.pdf" aria-label="Paper VI. What Does Project Isolation Guarantee?">
+            <span class="roman" aria-hidden="true">VI</span>
+            <span class="publication-title"><span class="topic">Project isolation</span><span>What Does Project Isolation Guarantee?</span></span>
+            <svg class="paper-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+      </nav>
+      <div id="selection" role="tabpanel" tabindex="0"></div>
+      <noscript>Choose a paper to open its original PDF.</noscript>
     </div>
   </section>
-  <section id="project" aria-labelledby="mapp">
-    <div class="reach"><video aria-hidden="true" loop muted playsinline preload="none" poster="art/hands.webp" data-scene="art/hands.webm" width="1152" height="432"></video></div>
+  <section id="philosophy" class="section-rule container" aria-labelledby="philosophy-head">
+    <div class="section-heading">
+      <p class="eyebrow"><span class="section-no">02</span> Principles</p>
+      <h2 id="philosophy-head">Why open<br>source?</h2>
+    </div>
+    <div id="exposures">
+      <p class="ownership">When you own the code, you can inspect it, run it locally, and decide what leaves your machine. With open source, a fix you write today can protect people you’ll never meet.</p>
+      <div class="report-link"><span class="report-count">24</span><div><p class="report-title">Public data exposure reports</p><p>Published sources and notices, presented as a reference register rather than endorsements.</p></div><button type="button" id="incident-open" class="secondary" aria-controls="incidents" aria-haspopup="dialog">View reports <svg aria-hidden="true"><use href="#i-out"/></svg></button></div>
+      <noscript><details class="source-fallback"><summary>Public data exposure report links</summary><ul><li><a href="https://blog.adobe.com/en/publish/2013/10/03/important-customer-security-announcement" target="_blank" rel="noopener noreferrer">Adobe · 2013 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.sec.gov/Archives/edgar/data/732717/000073271724000046/t-20240506.htm" target="_blank" rel="noopener noreferrer">AT&amp;T · 2024 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.cnmv.es/webservices/verdocumento/ver?e=FEhdNGQ3ovHQYDKyEstTGqfqoTZheLsWaW8eg8EG1exQSRh0dt1K2vXNhAR3mLSV" target="_blank" rel="noopener noreferrer">British Airways · 2018 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.canva.com/help/incident-may24/" target="_blank" rel="noopener noreferrer">Canva · 2019 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.capitalone.com/about/newsroom/capital-one-announces-data-security-incident/" target="_blank" rel="noopener noreferrer">Capital One · 2019 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.theguardian.com/business/2017/sep/25/deloitte-hit-by-cyber-attack-revealing-clients-secret-emails" target="_blank" rel="noopener noreferrer">Deloitte · 2017 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://discord.com/press-releases/update-on-security-incident-involving-third-party-customer-service" target="_blank" rel="noopener noreferrer">Discord · 2025 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://blog.dropbox.com/topics/company/resetting-passwords-to-keep-your-files-safe" target="_blank" rel="noopener noreferrer">Dropbox · 2012 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://investors.ebayinc.com/investor-news/press-release-details/2014/EBay-Inc-ToAsk-eBay-Users-To-Change-Passwords/default.aspx" target="_blank" rel="noopener noreferrer">eBay · 2014 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.ftc.gov/news-events/news/press-releases/2019/07/equifax-pay-575-million-part-settlement-ftc-cfpb-states-related-2017-data-breach" target="_blank" rel="noopener noreferrer">Equifax · 2017 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://about.fb.com/news/2018/10/update-on-security-issue/" target="_blank" rel="noopener noreferrer">Facebook · 2018 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.fox-it.com/be/research/lessons-learned-from-a-man-in-the-middle-attack/" target="_blank" rel="noopener noreferrer">Fox-IT · 2017 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.hackerone.com/security-updates/klue-2026-06" target="_blank" rel="noopener noreferrer">HackerOne · 2026 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.linkedin.com/help/linkedin/answer/a1338522/notice-of-data-breach-may-2016?lang=en" target="_blank" rel="noopener noreferrer">LinkedIn · 2012 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.ftc.gov/news-events/news/press-releases/2024/10/ftc-takes-action-against-marriott-starwood-over-multiple-data-breaches" target="_blank" rel="noopener noreferrer">Marriott · 2018–2020 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.microsoft.com/en-us/msrc/blog/2024/01/microsoft-actions-following-attack-by-nation-state-actor-midnight-blizzard" target="_blank" rel="noopener noreferrer">Microsoft · 2023–2024 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://oag.ca.gov/system/files/California%20Individual%20Notification%20Template.pdf#page=1" target="_blank" rel="noopener noreferrer">PayPal · 2022 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.rapid7.com/blog/post/2021/05/13/rapid7s-response-to-codecov-incident/" target="_blank" rel="noopener noreferrer">Rapid7 · 2021 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.samsung.com/us/support/securityresponsecenter/" target="_blank" rel="noopener noreferrer">Samsung · 2022 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://blog.playstation.com/2011/04/26/update-on-playstation-network-and-qriocity/" target="_blank" rel="noopener noreferrer">Sony · 2011 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.sec.gov/Archives/edgar/data/1283699/000119312523010949/d641142d8k.htm" target="_blank" rel="noopener noreferrer">T-Mobile · 2022–2023 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://corporate.target.com/press/release/2014/01/target-provides-update-on-data-breach-and-financial-performance" target="_blank" rel="noopener noreferrer">Target · 2013 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.justice.gov/usao-ndca/pr/uber-enters-non-prosecution-agreement" target="_blank" rel="noopener noreferrer">Uber · 2016 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li><li><a href="https://www.sec.gov/newsroom/press-releases/2018-71" target="_blank" rel="noopener noreferrer">Yahoo · 2014 <svg aria-hidden="true"><use href="#i-out"/></svg></a></li></ul></details></noscript>
+    </div>
+  </section>
+  <section id="project" class="section-rule container" aria-labelledby="mapp">
+    <figure class="project-emblem"><img src="art/mapp-fox.png" width="1254" height="1254" alt="MAPP fox emblem" loading="lazy"><figcaption>MAPP · open-source project</figcaption></figure>
     <div class="project-copy">
-      <h2 id="mapp">MAPP</h2>
+      <p class="eyebrow"><span class="section-no">03</span> Software</p>
+      <h2 id="mapp">MAPP<span class="accent-period">.</span></h2>
       <p>We’re building an open-source alternative to Burp Suite so you can compare HTTP traffic across releases and share findings your team can verify offline.</p>
       <div class="pair">
-        <a class="primary" href="https://github.com/stamp-red/MAPP" target="_blank" rel="noopener">View on GitHub</a>
+        <a class="primary" href="https://github.com/stamp-red/MAPP" target="_blank" rel="noopener">View on GitHub <svg aria-hidden="true"><use href="#i-out"/></svg></a>
         <a id="about-project" class="text-link" href="#research">Our research <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
     </div>
   </section>
-  <section id="people" aria-labelledby="people-head">
-    <div class="portrait" aria-hidden="true">
-      <canvas id="owl" width="892" height="1000"></canvas>
-      <canvas id="bloom" width="446" height="500"></canvas>
+  <section id="people" class="section-rule container" aria-labelledby="people-head">
+    <div class="section-heading">
+      <p class="eyebrow"><span class="section-no">04</span> People</p>
+      <h2 id="people-head">Who we are</h2>
     </div>
     <div class="people-text">
-      <h2 id="people-head">Who we are</h2>
-      <p>We’re tired of closed-source security tools asking us to take their word for it. If a scanner flags a bug in our code, we want to read the code that found it.</p>
-      <p>At STAMP, we want to open source as much of the world as we can. We’re starting with our own tools. We publish the math behind them so you can check our work, fix it, and build on it.</p>
+      <p>We want security tools whose results can be understood and checked. We publish the math behind our work so you can inspect it, fix it, and build on it.</p>
+      <p>STAMP is an independent collaboration.</p>
       <div class="people-names">
         <a class="text-link" href="https://manimarami.com/" target="_blank" rel="noopener">Mani Marami Milani <svg aria-hidden="true"><use href="#i-out"/></svg></a>
         <a class="text-link" href="https://github.com/niklasxi" target="_blank" rel="noopener">PingPlus <svg aria-hidden="true"><use href="#i-out"/></svg></a>
@@ -165,19 +153,20 @@ window.asset = path => path
 </main>
 <main id="paper" hidden></main>
 <main id="research" hidden aria-label="Our research">
+  <div class="research-top"><p class="eyebrow"><span class="section-no">01</span> Research guide</p><a class="text-link" href="#papers">All publications <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
   <div id="volume">
     <div id="leaves"></div>
     <nav id="turns" aria-label="Turn pages"></nav>
   </div>
   <span id="page-announcement" role="status"></span>
 </main>
-<footer>
-  <button id="credits" class="text-link">Credits</button>
-  <a class="text-link" href="https://github.com/stamp-red" target="_blank" rel="noopener">GitHub <svg><use href="#i-out"/></svg></a>
+<footer class="container">
+  <div class="footer-identity"><span class="brand-mark"><img src="art/stamp-gecko.png" width="1254" height="1254" alt=""></span><div><strong>STAMP</strong><p>Independent security research</p></div></div>
+  <div class="footer-links"><button id="test-open" class="text-link" type="button" aria-haspopup="dialog" aria-controls="service">Site controls</button><button id="credits" class="text-link" type="button">Credits</button><a class="text-link" href="https://github.com/stamp-red" target="_blank" rel="noopener">GitHub <svg aria-hidden="true"><use href="#i-out"/></svg></a></div>
 </footer>
 <dialog id="search" aria-labelledby="search-title">
   <div class="modal-caption">
-    <h2 id="search-title">Search papers</h2><button class="icon-btn exit" aria-label="Close search"><svg><use href="#i-x"/></svg></button>
+    <div><span class="eyebrow">Publications</span><h2 id="search-title">Search papers</h2></div><button class="icon-btn exit" aria-label="Close search"><svg><use href="#i-x"/></svg></button>
   </div>
   <div class="query-box"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Title or result number" autocomplete="off" aria-label="Search all papers and results" autofocus></div>
   <p class="search-info" role="status"></p>
@@ -187,22 +176,20 @@ window.asset = path => path
   <div class="modal-caption"><h2 id="note-title"></h2><button class="icon-btn exit" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
   <div id="note-copy"></div>
 </dialog>
-
 <dialog id="service" aria-labelledby="service-title">
   <div id="service-panel">
-    <h2 id="service-title">Test menu</h2>
+    <p class="eyebrow">Reader &amp; display</p>
+    <h2 id="service-title">Site controls</h2>
     <div id="service-rows">
       <button data-command="display">Display test</button>
       <button data-command="input">Input test</button>
       <button data-command="sound">Sound test</button>
       <button data-command="rate">Refresh test</button>
       <button data-command="type">Type test</button>
-      <button data-command="swarm">Moth swarm <span></span></button>
-      <button data-command="trail">Cursor smoke <span></span></button>
-      <button data-command="audio">Sound <span></span></button>
+      <button data-command="audio">Ambient sound <span></span></button>
       <button data-command="screen">Full screen <span></span></button>
       <button data-command="reset">Reset options</button>
-      <button data-command="exit" autofocus>Exit</button>
+      <button data-command="exit" autofocus>Close</button>
     </div>
     <output id="service-result" aria-live="polite"></output>
     <div id="service-detail" hidden>
@@ -214,7 +201,7 @@ window.asset = path => path
 </dialog>
 <dialog id="incidents" aria-labelledby="incident-title">
   <div class="incident-heading">
-    <h2 id="incident-title">Data exposure reports</h2>
+    <div><span class="eyebrow">Source register</span><h2 id="incident-title">Data exposure reports</h2><p>Reports and notices from publicly available sources. Listing does not imply affiliation.</p></div>
     <form method="dialog"><button autofocus>Close</button></form>
   </div>
   <ul>
@@ -316,17 +303,13 @@ window.asset = path => path
     </li>
   </ul>
 </dialog>
+
 <script src="catalog.js"></script>
+<script src="diagrams.js"></script>
 <script src="reader.js"></script>
 <script src="book.js"></script>
 <script src="site.js"></script>
-<script src="plates.js"></script>
-<script src="owl.js"></script>
-<script src="flight.js"></script>
-<script src="motion.js"></script>
 <script src="music.js"></script>
-<script src="glass.js"></script>
-<script src="swarm.js"></script>
 <script src="service.js"></script>
 <script src="incidents.js"></script>
 </body>

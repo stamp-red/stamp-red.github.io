@@ -6,24 +6,11 @@ const dialog=id('service'),title=id('service-title'),rows=id('service-rows')
 const detail=id('service-detail'),sample=id('service-sample'),keys=id('service-keys')
 const hint=id('service-hint'),result=id('service-result'),music=id('music')
 const row=key=>rows.querySelector('[data-command="'+key+'"]')
-const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 const touch=matchMedia('(pointer:coarse)')
 const clicks=()=>dispatchEvent(new CustomEvent('stamp-sound-test',{detail:'click'}))
 const hasAudio=()=>music.getAttribute('aria-pressed')==='true'
-function option(key,on,remember=true){
-  root.classList.toggle('no-'+key,!on)
-  if(remember)try{localStorage.setItem('stamp.'+key,on?'on':'off')}catch{}
-  dispatchEvent(new Event('stamp-'+key+'-change'))
-}
-for(const key of ['trail','swarm'])try{
-  option(key,localStorage.getItem('stamp.'+key)!=='off',false)
-}catch{}
 function sync(){
   const state=(command,text)=>{row(command).querySelector('span').textContent=text}
-  for(const key of ['trail','swarm']){
-    const off=root.classList.contains('no-'+key)
-    state(key,reduced.matches?'OFF':off?'OFF':'ON')
-  }
   state('audio',hasAudio()?'ON':'OFF')
   state('screen',document.fullscreenElement?'ON':'OFF')
 }
@@ -50,7 +37,7 @@ function menu(message=''){
   stop()
   mode=dialog.dataset.mode=''
   detail.hidden=true
-  title.textContent='Test menu'
+  title.textContent='Site controls'
   rows.hidden=false
   hint.textContent=menuHint()
   result.textContent=message||testCount+(testCount===1?' TEST.':' TESTS.')
@@ -140,10 +127,7 @@ rows.addEventListener('click',async e=>{
   const cmd=current=b.dataset.command
   if(cmd!=='audio')clicks()
   if(cmd==='exit'){dialog.close();return}
-  if(cmd==='trail'||cmd==='swarm'){
-    if(reduced.matches){menu('REDUCED MOTION');return}
-    option(cmd,root.classList.contains('no-'+cmd))
-  }else if(cmd==='screen'){
+  if(cmd==='screen'){
     try{
       if(document.fullscreenElement)await document.exitFullscreen()
       else await root.requestFullscreen()
@@ -151,8 +135,7 @@ rows.addEventListener('click',async e=>{
   }else if(cmd==='audio'){
     music.click()
   }else if(cmd==='reset'){
-    for(const key of ['swarm','trail'])option(key,true)
-    if(!hasAudio())music.click()
+    if(hasAudio())music.click()
     if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{})
     menu('OPTIONS RESET')
     return
@@ -190,6 +173,5 @@ dialog.addEventListener('pointerdown',e=>{
   if(mode==='input')sample.textContent=e.pointerType+'\nBUTTON '+e.button
 },{passive:true})
 document.addEventListener('fullscreenchange',sync)
-reduced.addEventListener('change',sync)
 new MutationObserver(sync).observe(music,{attributes:true,attributeFilter:['aria-pressed']})
 })()
